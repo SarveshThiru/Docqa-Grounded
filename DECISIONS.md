@@ -271,11 +271,14 @@ as a measured option (`--rerank`), disabled by default.
 
 **Measured.** Over 50 candidates, `ms-marco-MiniLM-L-6-v2` moves hit@5 from 53.1% to
 68.8% and MRR@10 from 0.355 to 0.508 — the largest ranking gain in this phase. It costs
-**6852 ms p95** on CPU. Over 10 candidates it costs 620 ms p95 for MRR 0.446. The budget
-below is 200 ms.
+**6.9-9.8 s p95** on CPU across three runs of the same config; the spread is why the
+figure is a range and not one number. Over 10 candidates it costs 0.6-1.2 s p95 and
+hit@5 falls back to 56.2%, which the best non-reranked config also reaches: the gain
+comes from rescuing candidates that fusion ranked 11-50, so the cheap shortlist buys
+almost none of it. The budget below is 200 ms.
 
-**Rejected.** Shipping the gain and hiding the cost; and cutting candidates to 10, which
-pays 8x the latency for a fraction of the gain.
+**Rejected.** Shipping the gain and hiding the cost; and reranking only 10 candidates,
+which costs roughly ten times `hybrid` and does not beat it on hit@5.
 
 **Why.** D3 pre-registered this outcome: "reranker on/off is an ablation, cut it if the
 latency budget is exceeded." Recording a measured loss is the point of that rule.

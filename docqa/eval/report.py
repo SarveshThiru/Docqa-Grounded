@@ -40,6 +40,16 @@ def _pct(value: float) -> str:
     return f"{value * 100:.1f}%"
 
 
+def _cutoff(metrics: dict) -> int:
+    """Largest hit@k that has a `_count` key. Kept separate so a test can pin it:
+    picking the first `hit@` key silently labelled the hit@5 column as hit@10."""
+    return max(
+        int(key.split("@")[1].removesuffix("_count"))
+        for key in metrics
+        if key.startswith("hit@") and key.endswith("_count")
+    )
+
+
 def main() -> int:
     latest = _latest_by_config()
     if not latest:
@@ -48,11 +58,7 @@ def main() -> int:
     rows = []
     for config in [c for c in ORDER if c in latest] + [c for c in latest if c not in ORDER]:
         run_id, m = latest[config]
-        k = max(
-            int(key.split("@")[1].removesuffix("_count"))
-            for key in m
-            if key.startswith("hit@") and key.endswith("_count")
-        )
+        k = _cutoff(m)
         rows.append(
             f"| `{config}` | {m['n']} | {_pct(m['hit@5'])} "
             f"({_pct(m['hit@5_ci'][0])}-{_pct(m['hit@5_ci'][1])}) | "
@@ -70,6 +76,8 @@ def main() -> int:
         f"- question set: `eval/questions.yaml`, n = {n}",
         "- metric definitions: `EXPERIMENTS.md`",
         "- intervals are Wilson 95%; overlapping intervals are not an improvement",
+        "- latency is one sample per config. The reranked configs varied by about a",
+        "  fifth between repeated runs, so read their p95 as an order of magnitude.",
         "",
         "| config | n | hit@5 (95% CI) | hit@10 (95% CI) | MRR@10 | p50 ms | p95 ms | run |",
         "|---|---:|---|---|---:|---:|---:|---|",
@@ -81,15 +89,18 @@ def main() -> int:
         "  full-text implementation it replaced. That implementation is in the run",
         "  history, not in the code.",
         "- `hybrid` fuses vector and BM25 with equal-weight RRF. Down-weighting the",
-        "  lexical leg (`hybrid-w50`, `hybrid-w25`) lowers hit@10; the equal-weight",
-        "  variant is kept because it was chosen before the runs, not because it won.",
-        "- `hybrid` has a higher hit@10 but a lower MRR@10 than `vector` alone. At",
-        "  n=32 the confidence intervals overlap, so these two are not distinguishable",
-        "  with this question set. A larger set is a Phase 3 requirement.",
-        "- Reranking is the largest ranking gain measured here: it lifts hit@5 well",
-        "  above every non-reranked config and raises MRR@10, with hit@10 unchanged.",
-        "  It also costs one to two orders of magnitude more latency on CPU, which is",
-        "  the binding constraint. It is off by default; see `DECISIONS.md`.",
+        "  lexical leg lowers hit@10; the differences are inside the intervals, so the",
+        "  equal-weight default stays.",
+        "- `hybrid` has the highest hit@10 of the non-reranked configs but a lower",
+        "  MRR@10 than `vector` alone. At n=32 the intervals overlap, so these two are",
+        "  not distinguishable with this question set. A larger set is a Phase 3",
+        "  requirement.",
+        "- Reranking over 50 candidates has the best hit@5 and MRR in the table. Over",
+        "  10 candidates the gain mostly disappears, so the gain comes from reaching",
+        "  candidates that fusion ranked below the shortlist, not from a better",
+        "  ordering of the top few. Both reranked configs cost orders of magnitude",
+        "  more latency, which is why the feature ships off by default; see",
+        "  `DECISIONS.md`.",
         "",
     ]
     OUT.parent.mkdir(parents=True, exist_ok=True)

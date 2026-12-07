@@ -41,6 +41,11 @@ Rules:
 - Failures are recorded, not dropped (`"error": "..."`). A run with silently missing
   questions is invalid.
 
+Retrieval-only runs (Phase 2, `kind: "retrieval"`) write the same file with the
+answer-side keys absent: `gold` is a `[doc, page]` pair list, `retrieved` holds
+`doc`, `page`, `chunk_id`, `score`, `section`, and `latency_ms` is a number.
+Adding answer-side keys later does not change the retrieval fields.
+
 ## Metrics (definitions fixed before Phase 3)
 
 | Metric | Definition |
@@ -63,9 +68,9 @@ intervals overlap is reported as "not distinguishable at this n", not as an impr
 
 | Axis | Values | Constant |
 |---|---|---|
-| chunk size | 500 / 800 / 1200 chars | best embed, rerank on |
-| reranker | off / MiniLM-L6 | best chunk, best embed |
-| embedding | BGE-M3 / multilingual-e5-base | best chunk, rerank on |
+| chunk size | 500 / 800 / 1200 chars | best embed, rerank off (P2-b) |
+| reranker | off / MiniLM-L6 | measured in Phase 2 (P2-b): off, revisit on GPU |
+| embedding | `BAAI/bge-base-en-v1.5` / `intfloat/multilingual-e5-large` | best chunk, rerank off |
 | LLM | 2 providers, different families | best retrieval config |
 | translation | model-translate vs. answer-model-translate | best retrieval config |
 

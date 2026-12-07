@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from docqa.eval.metrics import hit_at_k, mrr_at_k, percentile, summarise, wilson
+from docqa.eval.report import _cutoff
 from docqa.retrieve import rrf
 from docqa.models import Hit
 
@@ -59,3 +60,9 @@ def test_summary_reports_n_and_intervals() -> None:
     assert summary["hit@5_ci"][0] < 0.5 < summary["hit@5_ci"][1]
     assert summary["mrr@10"] == 0.5
     assert percentile([10.0, 20.0], 0.95) == 20.0
+
+
+def test_report_picks_the_largest_cutoff_not_the_first_key() -> None:
+    metrics = {"n": 3, "hit@5": 0.5, "hit@5_count": 1, "hit@10": 0.9, "hit@10_count": 3}
+    assert _cutoff(metrics) == 10
+    assert _cutoff({"hit@4": 0.0, "hit@4_count": 0}) == 4

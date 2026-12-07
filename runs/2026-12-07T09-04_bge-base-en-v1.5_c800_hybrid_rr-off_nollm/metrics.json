@@ -1,0 +1,14 @@
+{
+  "run_id": "2026-12-07T09-04_bge-base-en-v1.5_c800_hybrid_rr-off_nollm",
+  "config": "hybrid",
+  "n": 32,
+  "hit@10": 0.5938,
+  "hit@10_ci": [
+    0.4226,
+    0.7448
+  ],
+  "hit@10_count": 19,
+  "mrr@10": 0.3948,
+  "p50_latency_ms": 81.3,
+  "p95_latency_ms": 106.1
+}

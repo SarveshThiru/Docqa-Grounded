@@ -1,0 +1,14 @@
+{
+  "run_id": "2026-12-07T09-10_bge-base-en-v1.5_c800_vector_rr-off_nollm",
+  "config": "vector",
+  "n": 32,
+  "hit@10": 0.7188,
+  "hit@10_ci": [
+    0.5463,
+    0.8444
+  ],
+  "hit@10_count": 23,
+  "mrr@10": 0.4157,
+  "p50_latency_ms": 63.7,
+  "p95_latency_ms": 67.7
+}

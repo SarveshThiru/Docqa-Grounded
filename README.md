@@ -4,8 +4,10 @@ Multilingual (English / Tamil / Hindi) question answering over Indian financial 
 government documents — insurance policy wordings, loan terms, and scheme guidelines —
 with page-level citations and a reproducible evaluation pipeline.
 
-**Status: Phase 1 (ingestion). No results are reported yet.** Every number that will
-appear below is generated from a logged run; see `EXPERIMENTS.md`.
+**Status: Phase 2 (retrieval). Retrieval is measured; answer generation is not built
+yet because it needs an LLM key.** Retrieval results live in
+`reports/retrieval_report.md`, generated from `runs/<run_id>/`. No number appears
+anywhere in this repo without a run directory behind it; see `EXPERIMENTS.md`.
 
 ## The problem
 
@@ -21,9 +23,11 @@ Documents are parsed page by page, scanned pages fall back to OCR, and PII (Aadh
 PAN, phone, account numbers) is redacted **before** anything is indexed. A question in
 Tamil, Hindi or English is translated to English for retrieval, answered from retrieved
 chunks only, and returned in the user's language with page-level citations. Retrieval
-is hybrid (pgvector + Postgres full-text, fused with RRF) and reranked. Evaluation is a
-first-class component: a 100+ question set, ablations, and a CI gate that fails on
-regression.
+is hybrid: pgvector cosine plus in-process BM25, fused with RRF. A cross-encoder
+reranker is implemented and measured but off by default, because it misses the
+200 ms retrieval budget on CPU by more than an order of magnitude (`DECISIONS.md`
+P2-b). Evaluation is a first-class component: a pre-registered question set, run
+directories, and — in Phase 3 — a CI gate that fails on regression.
 
 Architecture diagram and results table: **added in Phase 6, from the actual system.**
 
@@ -33,7 +37,14 @@ Architecture diagram and results table: **added in Phase 6, from the actual syst
 sources.yaml            corpus provenance: URL, publisher, category
 data/manifest.json      what was downloaded, SHA-256, page counts (generated)
 data/chunks.jsonl       section-aware chunks with page metadata (generated)
-reports/                generated ingest and PII reports
+docqa/ingest/           fetch, extract, OCR fallback, PII redaction, chunking
+docqa/retrieve.py       pgvector + BM25, RRF fusion, optional rerank
+docqa/eval/             question set runner, metrics, report generator
+eval/questions.yaml     pre-registered questions with gold pages
+runs/<run_id>/          run.json, records.jsonl, metrics.json (committed)
+reports/                generated ingest, PII and retrieval reports
+sql/schema.sql          Postgres + pgvector schema
+docker-compose.yml      the single Postgres service
 agents/agency/          vendored specialist role definitions (pinned)
 DECISIONS.md            what was chosen, rejected, and why
 EXPERIMENTS.md          run schema, metric definitions, ablation grid
@@ -43,10 +54,13 @@ EXPERIMENTS.md          run schema, metric definitions, ablation grid
 
 ```bash
 uv sync
+docker compose up -d                                  # Postgres + pgvector
 uv run python -m docqa.ingest.pipeline --sources sources.yaml
+uv run python -m docqa.index                          # load + embed chunks
+uv run python -m docqa "What is the annual premium under PMJJBY?"
 ```
 
-Requires Python 3.12 (managed by `uv`). No system OCR binary is needed.
+Requires Python 3.12 (managed by `uv`) and Docker. No system OCR binary is needed.
 
 ## Non-goals
 
