@@ -1,0 +1,49 @@
+{
+  "run_id": "2026-12-07T11-25_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
+  "kind": "answers",
+  "n": 45,
+  "graded": 40,
+  "errors": 0,
+  "judge_errors": 5,
+  "refused": 7,
+  "refused_rate": 0.15555555555555556,
+  "refused_ci": [
+    0.07745325311328675,
+    0.287841905112488
+  ],
+  "refused_with_gold_retrieved": 0,
+  "correctness_mean": 1.5,
+  "fully_correct": 29,
+  "fully_correct_rate": 0.725,
+  "fully_correct_ci": [
+    0.5716474916687543,
+    0.8389214656685691
+  ],
+  "correctness_counts": {
+    "0": 9,
+    "1": 2,
+    "2": 29
+  },
+  "citation_precision": 0.7058823529411765,
+  "citation_n": 68,
+  "citation_precision_ci": [
+    0.5889349573627328,
+    0.8008113734539529
+  ],
+  "citation_recall": 0.625,
+  "citation_recall_ci": [
+    0.4703216005453191,
+    0.7577722646420829
+  ],
+  "hallucination_rate": 0.175,
+  "hallucination_ci": [
+    0.08745302996883067,
+    0.3195029205439244
+  ],
+  "invented_citation_count": 2,
+  "p50_latency_ms": 947.3,
+  "p95_latency_ms": 4960.4,
+  "prompt_tokens": 271582,
+  "completion_tokens": 3872,
+  "judge_tokens": 156204
+}
