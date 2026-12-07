@@ -1,0 +1,223 @@
+# Corpus provenance.
+#
+# These are public documents published by insurers, banks, regulators and
+# ministries. PDFs are downloaded at ingest time and are NOT committed; this file
+# plus data/manifest.json is the reproducible record of what was used.
+#
+# `insecure_tls: true` is used only for government hosts with an incomplete
+# certificate chain (a known condition on some Indian gov domains). It is recorded
+# here rather than disabled globally.
+
+documents:
+  # ---------- Insurance: health ----------
+  - id: tata_medicare
+    title: Tata AIG Medicare — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/tata_aig_medicare_policy_wordings_a9aaf64d8b.pdf
+
+  - id: tata_medicare_premier
+    title: Tata AIG Medicare Premier — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/tata_aig_medicare_premier_policy_wordings_781aa2fd94.pdf
+
+  - id: tata_medicare_select
+    title: Tata AIG Medicare Select — Policy Wording
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/medicare_select_policy_wording_0faeeb61c5.pdf
+
+  - id: tata_medicare_platinum
+    title: Tata AIG Medicare Platinum — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/tata_aig_medicare_platinum_policy_wordings_cdbc29ba86.pdf
+
+  - id: tata_criti_medicare
+    title: Tata AIG Criti Medicare — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Tata_AIG_Criti_Medicare_Policy_Wordings_48427e4123.pdf
+
+  - id: tata_arogya_sanjeevani
+    title: Tata AIG Arogya Sanjeevani — Policy
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Arogya_Sanjeevani_Policy_211f044853.pdf
+
+  - id: tata_health_super_charge
+    title: Tata AIG Health Super Charge — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Health_Super_Charge_Policy_Wordings_eed27d4280.pdf
+
+  - id: tata_group_medicare_micro
+    title: Tata AIG Group Medicare (Micro Insurance) — Base Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/group_medicare_microinsurance_base_policy_wordings_fa07ca4415.pdf
+
+  - id: tata_group_medicare_360
+    title: Tata AIG Group Medicare 360 — Base
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Group_Medicare_360_Base_1c589d6908.pdf
+
+  - id: sbi_general_group_health
+    title: SBI General Group Health Insurance — Policy Wording
+    category: insurance
+    publisher: SBI General Insurance
+    url: https://content.sbigeneral.in/uploads/947e0e11c7a34c2ea1fac50af90ef60f.pdf
+
+  - id: nivabupa_health_assurance
+    title: Niva Bupa Health Assurance — Policy Wording
+    category: insurance
+    publisher: Niva Bupa Health Insurance
+    url: https://transactions.nivabupa.com/pages/doc/policy_wording/Health-Assurance-Policy-Wording.pdf?v=1.0
+
+  - id: hdfc_ergo_group_health
+    title: HDFC ERGO Group Health Insurance — Policy Wording
+    category: insurance
+    publisher: HDFC ERGO
+    url: https://customer-portal-assets.hdfcergo.com/assets/v2/docs/default-source/downloads/policy-wordings/health/group-health-insurance/group-health-insurance---pw-100009864323.pdf
+
+  - id: tata_accident_guard
+    title: Tata AIG Accident Guard Plus — Policy Wording
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/ACCIDENT_GUARD_PLUS_Policy_Wording_c32e225fb1.pdf
+
+  # ---------- Insurance: motor, home, travel, accident ----------
+  - id: tata_auto_private_car
+    title: Tata AIG Auto Secure Private Car Package — Base Policy Wording
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Auto_Secure_Private_Car_Package_Base_Policy_Wording_31ed1ddc55.pdf
+
+  - id: tata_bharat_griha_raksha
+    title: Tata AIG Bharat Griha Raksha — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Bharat_Griha_Raksha_Policy_Policy_Wordings_5219f40e18.pdf
+
+  - id: tata_bharat_griha_raksha_micro
+    title: Tata AIG Bharat Griha Raksha (Micro) — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Tata_AIG_Bharat_Griha_Raksha_Policy_Micro_Insurance_Product_Policy_Wordings_ce3c850eda.pdf
+
+  - id: tata_bharat_yatra
+    title: Tata AIG Bharat Yatra Suraksha — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/Bharat_Yatra_Suraksha_Policy_Wordings_without_PS_37524afceb.PDF
+
+  - id: tata_domestic_travel
+    title: Tata AIG Domestic Travel Insurance — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/tata_aig_travel_insurance_domestic_policy_wordings_docx_c8154722fb.pdf
+
+  - id: tata_janata_personal_accident
+    title: Tata AIG Janata Personal Accident (Individual) — Policy Wordings
+    category: insurance
+    publisher: Tata AIG General Insurance
+    url: https://www.tataaig.com/s3/JANATA_PERSONAL_ACCIDENT_POLICY_INDIVIDUAL_Policy_Wordings_67e3a0c9d7.pdf
+
+  # ---------- Loans and loan regulation ----------
+  - id: sbi_home_loan_mitc
+    title: SBI Home Loan — Most Important Terms and Conditions
+    category: loan
+    publisher: State Bank of India
+    url: https://sbi.co.in/webfiles/uploads/files/1356602766297_HOME_LOAN_MITC.pdf
+
+  - id: rbi_kfs_loans
+    title: RBI Key Facts Statement (KFS) for Loans and Advances
+    category: loan
+    publisher: Reserve Bank of India
+    url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/CIRCULARKFS1504242AE2500BAF494C2A82442B0B642705C1.PDF
+
+  - id: rbi_kfs_annex
+    title: RBI KFS Annexure (2025 consolidated directions)
+    category: loan
+    publisher: Reserve Bank of India
+    url: https://rbidocs.rbi.org.in/rdocs/content/pdfs/24UCBRBC10102025_AN2.pdf
+
+  - id: icici_fair_practices
+    title: ICICI Bank Fair Practices Code
+    category: loan
+    publisher: ICICI Bank
+    url: https://www.icicibank.com/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/fair-practices-code-april-2023.pdf
+
+  # ---------- Government schemes ----------
+  - id: pmjjby_rules
+    title: PMJJBY — Revised Rules (w.e.f. 1.6.2022)
+    category: scheme
+    publisher: Department of Financial Services
+    url: https://jansuraksha.gov.in/Files/PMJJBY/English/Rules.pdf
+    insecure_tls: true
+
+  - id: pmjjby_faq
+    title: PMJJBY — FAQs
+    category: scheme
+    publisher: Department of Financial Services
+    url: https://jansuraksha.gov.in/Files/PMJJBY/English/FAQ.pdf
+    insecure_tls: true
+
+  - id: pmsby_rules
+    title: PMSBY — Rules (w.e.f. 1.6.2022)
+    category: scheme
+    publisher: Department of Financial Services
+    url: https://jansuraksha.gov.in/Files/PMSBY/English/Rules.pdf
+    insecure_tls: true
+
+  - id: pmsby_faq
+    title: PMSBY — FAQs
+    category: scheme
+    publisher: Department of Financial Services
+    url: https://jansuraksha.gov.in/Files/PMSBY/English/FAQ.pdf
+    insecure_tls: true
+
+  - id: apy_details
+    title: Atal Pension Yojana — Details of the Scheme
+    category: scheme
+    publisher: PFRDA / Department of Financial Services
+    url: https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf
+    insecure_tls: true
+
+  - id: apy_pop_guidelines
+    title: APY — Guidelines for Operational Activities (PoPs)
+    category: scheme
+    publisher: PFRDA
+    url: https://npstrust.org.in/sites/default/files/circulars-documents/guidelines-for-operational-atal.pdf
+
+  - id: pmay_operational_guidelines
+    title: PMAY (Urban) — Operational Guidelines
+    category: scheme
+    publisher: Ministry of Housing and Urban Affairs
+    url: https://pmaymis.gov.in/PMAYMIS2_2024/PDF/Operational_Guidelines_of_PMAY-U.pdf
+
+  - id: nps_lite_guidelines
+    title: NPS Lite — Operational Guidelines
+    category: scheme
+    publisher: NPS Trust / PFRDA
+    url: https://www.npstrust.org.in/sites/default/files/circulars-documents/CircularNPSLiteOperationalGuidelines.pdf
+
+  - id: nps_charges
+    title: NPS — Charge Structure for All Citizens
+    category: scheme
+    publisher: NPS Trust / PFRDA
+    url: https://www.npstrust.org.in/sites/default/files/circulars-documents/ChargestructureunderNPSforallcitizen.pdf
+
+  - id: apy_circular
+    title: APY — PFRDA Circular
+    category: scheme
+    publisher: NPS Trust / PFRDA
+    url: https://www.npstrust.org.in/sites/default/files/circulars-documents/APY.pdf
+
+  - id: pmay_updated_guidelines
+    title: PMAY (Urban) — Updated Guidelines
+    category: scheme
+    publisher: Ministry of Housing and Urban Affairs
+    url: https://pmay-urban.gov.in/uploads/guidelines/62381c744c188-Updated-guidelines-of-PMAY-U.pdf

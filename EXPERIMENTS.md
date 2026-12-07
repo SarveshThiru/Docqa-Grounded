@@ -1,0 +1,81 @@
+# Experiments
+
+Every experiment is a run directory. A run is immutable once written. Numbers in the
+README are generated from runs; they are never typed by hand.
+
+## Run identity
+
+```
+runs/2026-12-09T10-15_bge-m3_c800_rr-on_llm-gemini/
+  run.json         config + environment, written before the run starts
+  records.jsonl    one line per question, appended as the run progresses
+  metrics.json     computed by `python -m docqa.eval.metrics`, never edited
+```
+
+`run_id = <UTC timestamp>_<embed>_<chunk>_<rerank>_<llm>`. A re-run of the same
+config gets a new timestamp; it never overwrites an old run.
+
+`run.json` must contain: `git_sha`, `corpus_hash` (SHA-256 of the sorted document
+SHA-256 list), `n_questions`, `question_set_hash`, model IDs **and versions**,
+prompt file hashes, temperature, seed, top_k, chunk size/overlap, and the machine
+(CPU/GPU, RAM). A run missing any of these is invalid and cannot feed the table.
+
+## `records.jsonl`
+
+```json
+{"qid":"ta-fin-007","lang":"ta","question":"…",
+ "gold_pages":[{"doc":"…","page":12,"span":"…"}],
+ "translated_query":"…",
+ "retrieved":[{"doc":"…","page":12,"chunk_id":"…","rrf":0.031,"rerank":0.87}],
+ "answer":"…","citations":[{"doc":"…","page":12,"verified":true}],
+ "judge":{"correctness":2,"grounded":true,"rationale":"…"},
+ "latency_ms":{"translate":210,"retrieve":95,"rerank":180,"generate":2100},
+ "tokens":{"in":3100,"out":280},"cost_usd":0.0041,"refused":false}
+```
+
+Rules:
+- `retrieved` is the full ranked list that the generator saw, not a sample.
+- `gold_pages` is written by the question author before the run. It is never edited
+  after seeing results; a bad question is retired and a new `qid` is created.
+- `answer` is the raw model output. Citation rendering happens later.
+- Failures are recorded, not dropped (`"error": "..."`). A run with silently missing
+  questions is invalid.
+
+## Metrics (definitions fixed before Phase 3)
+
+| Metric | Definition |
+|---|---|
+| `hit@k` | ≥1 gold page appears among the top-k retrieved chunks |
+| `mrr@k` | mean of 1/rank of the first gold page |
+| `citation_precision` | fraction of cited (doc,page) that contain a gold span |
+| `citation_recall` | fraction of gold spans that are cited |
+| `answer_correctness` | judge score 0/1/2 vs gold answer, rationale required |
+| `hallucination_rate` | answers with ≥1 claim unsupported by retrieved chunks |
+| `refusal_accuracy` | correct refusals on the unanswerable subset |
+| `false_refusal_rate` | refusals on the answerable subset |
+| `p50/p95_latency_ms` | wall clock, per query, including translation |
+| `cost_per_query_usd` | provider-reported cost, summed across calls |
+
+Report every proportion with **n** and a **Wilson 95% interval**. A difference whose
+intervals overlap is reported as "not distinguishable at this n", not as an improvement.
+
+## Ablation grid (Phase 3)
+
+| Axis | Values | Constant |
+|---|---|---|
+| chunk size | 500 / 800 / 1200 chars | best embed, rerank on |
+| reranker | off / MiniLM-L6 | best chunk, best embed |
+| embedding | BGE-M3 / multilingual-e5-base | best chunk, rerank on |
+| LLM | 2 providers, different families | best retrieval config |
+| translation | model-translate vs. answer-model-translate | best retrieval config |
+
+One axis changes at a time. The final table includes the baseline and the winner, plus
+every run directory. Negative results stay in the table.
+
+## CI gate (Phase 3)
+
+CI runs the fixed question set on the current commit and compares with
+`runs/baseline/`. Fail if `hit@5` or `citation_precision` drops by more than the
+pre-registered tolerance (3 percentage points) or if `hallucination_rate` rises.
+Tolerance is a constant in the workflow file, visible in the diff — not a number
+invented at review time.

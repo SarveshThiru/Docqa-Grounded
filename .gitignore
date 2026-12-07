@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Source PDFs are never committed: copyrighted documents and PII risk.
+# The manifest records URL + SHA-256 so the corpus can be re-fetched.
+data/raw/
+data/parsed/
+data/.cache/
+reports/ocr_preview/
+
+# Model caches
+models/
+.cache/

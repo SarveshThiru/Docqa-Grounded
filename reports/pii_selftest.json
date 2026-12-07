@@ -1,0 +1,12 @@
+{
+  "synthetic_page": "E:\\Projects\\Multimodal\\data\\.cache\\pii_selftest.pdf",
+  "redacted": {
+    "AADHAAR": 1,
+    "EMAIL": 1,
+    "PAN": 1,
+    "PHONE": 1,
+    "ACCOUNT": 1
+  },
+  "remaining_after_redaction": {},
+  "passed": true
+}

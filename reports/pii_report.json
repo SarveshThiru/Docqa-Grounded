@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-07T06:36:36+00:00",
+  "detector_scope": "Aadhaar (Verhoeff), PAN, phone, personal email, IFSC, voter ID, passport, card (Luhn), keyword-anchored account number and DOB. Published corporate contact emails are kept. Names and postal addresses are out of scope and stated as such.",
+  "totals": {
+    "EMAIL": 1
+  },
+  "documents": [
+    {
+      "doc_id": "apy_circular",
+      "counts": {}
+    },
+    {
+      "doc_id": "apy_details",
+      "counts": {}
+    },
+    {
+      "doc_id": "apy_pop_guidelines",
+      "counts": {}
+    },
+    {
+      "doc_id": "hdfc_ergo_group_health",
+      "counts": {}
+    },
+    {
+      "doc_id": "icici_fair_practices",
+      "counts": {}
+    },
+    {
+      "doc_id": "nivabupa_health_assurance",
+      "counts": {}
+    },
+    {
+      "doc_id": "nps_charges",
+      "counts": {}
+    },
+    {
+      "doc_id": "nps_lite_guidelines",
+      "counts": {}
+    },
+    {
+      "doc_id": "pmay_operational_guidelines",
+      "counts": {}
+    },
+    {
+      "doc_id": "pmay_updated_guidelines",
+      "counts": {
+        "EMAIL": 1
+      }
+    },
+    {
+      "doc_id": "pmjjby_faq",
+      "counts": {}
+    },
+    {
+      "doc_id": "pmjjby_rules",
+      "counts": {}
+    },
+    {
+      "doc_id": "pmsby_faq",
+      "counts": {}
+    },
+    {
+      "doc_id": "pmsby_rules",
+      "counts": {}
+    },
+    {
+      "doc_id": "rbi_kfs_annex",
+      "counts": {}
+    },
+    {
+      "doc_id": "rbi_kfs_loans",
+      "counts": {}
+    },
+    {
+      "doc_id": "sbi_general_group_health",
+      "counts": {}
+    },
+    {
+      "doc_id": "sbi_home_loan_mitc",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_accident_guard",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_arogya_sanjeevani",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_auto_private_car",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_bharat_griha_raksha",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_bharat_griha_raksha_micro",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_bharat_yatra",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_criti_medicare",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_domestic_travel",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_group_medicare_360",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_group_medicare_micro",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_health_super_charge",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_janata_personal_accident",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_medicare",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_medicare_platinum",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_medicare_premier",
+      "counts": {}
+    },
+    {
+      "doc_id": "tata_medicare_select",
+      "counts": {}
+    }
+  ],
+  "post_index_scan": {
+    "chunks_checked": 5573,
+    "hits": {}
+  }
+}

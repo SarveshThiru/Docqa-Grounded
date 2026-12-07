@@ -1,0 +1,7 @@
+{
+  "synthetic_scan": "E:\\Projects\\Multimodal\\data\\.cache\\ocr_selftest.pdf",
+  "ocr_pages": 1,
+  "text_recovered": "Exclusions: war and nuclear risk. Waiting period is 30 days.",
+  "word_recall": 1.0,
+  "passed": true
+}
