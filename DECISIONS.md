@@ -584,3 +584,36 @@ half-width is the statistically correct threshold.
 
 **Revisit if.** The question set grows (tolerance shrinks), a new metric needs gating,
 or the baseline is deliberately updated after an intentional improvement.
+
+## P3-h — Question set grown to 103
+
+**Chosen.** Added 52 new questions (44 in first batch, 8 in second) to cover the 30
+documents with gold pages. The set now has 97 answerable questions across 30 documents
+and 6 unanswerable questions, with categories: scheme 26, loan 13, insurance 64.
+
+**New coverage highlights:**
+- HDFC ERGO group health (87 pages): room rent, ICU, ambulance, AYUSH, sub-limits, domiciliary, pre/post
+- Criti Medicare (68 pages): cancer, stroke, heart attack, kidney failure, organ transplant, paralysis
+- Group Medicare 360 (71 pages): restore, wellness, dental, vision
+- Health Super Charge (60 pages): deductible, restore, maternity
+- Tata Medicare (49 pages): ICU, AYUSH, domiciliary
+- PMAY (84/86 pages): carpet area, MIG income, max subsidy, updated guidelines
+- Bharat Yatra (35 pages): baggage, medical evacuation, cancellation
+- Niva Bupa (36 pages): room rent, co-pay
+- Auto Secure (17 pages): IDV, depreciation
+- Bharat Griha Raksha (21 pages): contents, structure, earthquake
+- Arogya Sanjeevani (28 pages): cataract, modern treatment
+- KFS annex (3 pages): processing fee, prepayment
+- SBI home loan (4 pages): interest rate, tenure
+- Accident Guard (22 pages): permanent/temporary disability
+- Domestic travel (31 pages): trip cancellation
+- Group Medicare Micro (26 pages): sum insured
+- SBI General Group Health (19 pages): co-pay
+- ICICI fair practices (6 pages): interest change notice
+
+**Evidence.** `eval/questions.yaml` v5, 103 questions, 30 gold docs. CI gate passes on
+51-question baseline. Full 103-question run takes ~60 min (stepfun judge); a 20-question
+smoke test with `thinkingmachines/inkling-2-small` judge completed in ~3 min.
+
+**Revisit if.** The full 103-question run with stepfun judge completes and becomes the
+new baseline, or a faster reliable judge is found.
