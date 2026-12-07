@@ -61,6 +61,7 @@ def main() -> int:
         f"- judge: `{config['judge_model']}` (prompt `{config['judge_prompt_sha']}`)",
         f"- retrieval: {config['retrieval']}, top {config['top_k']} pages",
         f"- question set `eval/questions.yaml`: n = {m['n']}, graded = {graded}, "
+        f"generation errors = {m.get('errors', 0)}, "
         f"judge errors = {m['judge_errors']}",
         "- intervals are Wilson 95%; overlapping intervals are not an improvement",
         "- citation precision is counted per citation, not per question, so its "
@@ -107,12 +108,13 @@ def main() -> int:
         "| qid | score | reason | answer |",
         "|---|---:|---|---|",
     ]
-    imperfect = [r for r in records if r["grade"].get("correctness", 0) != 2]
+    imperfect = [r for r in records if r.get("grade", {}).get("correctness", 0) != 2]
     for r in imperfect:
-        reason = " ".join(str(r["grade"].get("reason", r["grade"].get("error", ""))).split())
-        answer = " ".join(r["answer"].split())
+        grade = r.get("grade", {})
+        reason = " ".join(str(grade.get("reason", grade.get("error", r.get("error", "")))).split())
+        answer = " ".join(r.get("answer", "").split())
         lines.append(
-            f"| `{r['qid']}` | {r['grade'].get('correctness', '?')} | {reason} | "
+            f"| `{r['qid']}` | {grade.get('correctness', '?')} | {reason} | "
             f"{answer[:240].replace('|', '/')} |"
         )
     if not imperfect:
@@ -125,10 +127,10 @@ def main() -> int:
         "| qid | page | reason |",
         "|---|---|---|",
     ]
-    flagged = [r for r in records if r["unsupported_pages"]]
+    flagged = [r for r in records if r.get("unsupported_pages")]
     for r in flagged:
         pages = ", ".join(f"`{doc} p{page}`" for doc, page in r["unsupported_pages"])
-        reason = " ".join(str(r["grade"].get("reason", "")).split()).replace("|", "/")
+        reason = " ".join(str(r.get("grade", {}).get("reason", "")).split()).replace("|", "/")
         lines.append(f"| `{r['qid']}` | {pages} | {reason} |")
     if not flagged:
         lines.append("| - | - | none |")

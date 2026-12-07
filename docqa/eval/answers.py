@@ -118,16 +118,22 @@ def judge(
             ),
         },
     ]
-    raw, usage = chat(messages, model=model, max_tokens=700)
+    try:
+        raw, usage = chat(messages, model=model, max_tokens=700)
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": {}}
     match = _JSON.search(raw)
     if not match:
         # The judge occasionally spends the whole budget and returns nothing; one
         # retry beats losing the grade for that question.
-        raw, retry_usage = chat(
-            messages + [{"role": "user", "content": "Return the JSON object now."}],
-            model=model,
-            max_tokens=700,
-        )
+        try:
+            raw, retry_usage = chat(
+                messages + [{"role": "user", "content": "Return the JSON object now."}],
+                model=model,
+                max_tokens=700,
+            )
+        except Exception as exc:
+            return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": usage}
         usage = {
             "prompt_tokens": usage.get("prompt_tokens", 0)
             + retry_usage.get("prompt_tokens", 0),
@@ -212,8 +218,20 @@ def main() -> int:
     for index, q in enumerate(questions, start=1):
         gold = [(g["doc"], g["page"]) for g in q["gold"]]
         started = time.perf_counter()
-        hits = search(q["question"], k=args.k)
-        result = answer(q["question"], hits)
+        try:
+            hits = search(q["question"], k=args.k)
+            result = answer(q["question"], hits)
+        except Exception as exc:
+            # A provider hiccup must not throw away the questions already answered.
+            record = {
+                "qid": q["qid"],
+                "question": q["question"],
+                "gold": gold,
+                "error": f"{type(exc).__name__}: {exc}"[:300],
+            }
+            records.append(record)
+            print(f"{index:>2}/{len(questions)} {q['qid']:<24} ERROR {record['error'][:70]}", file=sys.stderr, flush=True)
+            continue
         elapsed = (time.perf_counter() - started) * 1000
 
         cited = [
@@ -269,18 +287,19 @@ def main() -> int:
         if any(tuple(pair) in set(map(tuple, r["citations"])) for pair in r["gold"])
     )
     unsupported = sum(1 for r in graded if r["unsupported_pages"])
-    refused_rows = [r for r in records if r["refused"]]
+    refused_rows = [r for r in records if r.get("refused")]
     metrics = {
         "run_id": run_id,
         "kind": "answers",
         "n": len(records),
         "graded": len(graded),
-        "judge_errors": len(records) - len(graded),
+        "errors": sum(1 for r in records if "error" in r),
+        "judge_errors": len(graded) - sum(1 for r in graded if "correctness" in r["grade"]),
         "refused": len(refused_rows),
         "refused_rate": len(refused_rows) / len(records) if records else None,
         "refused_ci": list(wilson(len(refused_rows), len(records))),
         "refused_with_gold_retrieved": sum(
-            1 for r in records if r["refused"] and r["gold_retrieved"]
+            1 for r in records if r.get("refused") and r.get("gold_retrieved")
         ),
         "correctness_mean": (
             sum(r["grade"]["correctness"] for r in graded) / len(graded) if graded else None
@@ -306,13 +325,21 @@ def main() -> int:
         "hallucination_rate": unsupported / len(graded) if graded else None,
         "hallucination_ci": list(wilson(unsupported, len(graded))),
         "invented_citation_count": invented_citations,
-        "p50_latency_ms": percentile([r["latency_ms"] for r in records], 0.50),
-        "p95_latency_ms": percentile([r["latency_ms"] for r in records], 0.95),
-        "prompt_tokens": sum(r["usage"].get("prompt_tokens", 0) for r in records),
-        "completion_tokens": sum(r["usage"].get("completion_tokens", 0) for r in records),
+        "p50_latency_ms": percentile(
+            [r["latency_ms"] for r in records if "latency_ms" in r], 0.50
+        ),
+        "p95_latency_ms": percentile(
+            [r["latency_ms"] for r in records if "latency_ms" in r], 0.95
+        ),
+        "prompt_tokens": sum(
+            r.get("usage", {}).get("prompt_tokens", 0) for r in records
+        ),
+        "completion_tokens": sum(
+            r.get("usage", {}).get("completion_tokens", 0) for r in records
+        ),
         "judge_tokens": sum(
-            r["grade"].get("usage", {}).get("prompt_tokens", 0)
-            + r["grade"].get("usage", {}).get("completion_tokens", 0)
+            r.get("grade", {}).get("usage", {}).get("prompt_tokens", 0)
+            + r.get("grade", {}).get("usage", {}).get("completion_tokens", 0)
             for r in records
         ),
     }
