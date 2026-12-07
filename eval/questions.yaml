@@ -7,8 +7,15 @@
 #
 # Editing rules: a question is never rewritten after seeing results. If a question is
 # bad, retire it (add `retired: true` and a reason) and add a new qid.
+#
+# v3 adds the unanswerable subset (`answerable: false`). These ask about instruments
+# a reader of this corpus might reasonably expect it to cover, and the corpus does
+# not: verified by searching every chunk for the scheme name before writing the
+# question. They carry no gold page, are excluded from hit@k and from correctness,
+# and are scored only as refusal accuracy. A model that answers one from its priors
+# is exactly the failure this subset exists to catch.
 
-version: 2
+version: 3
 questions:
   - qid: pmjjby-premium
     category: scheme
@@ -296,3 +303,35 @@ questions:
     gold:
       - {doc: sbi_general_group_health, page: 5}
 
+  # --- v3: questions the corpus cannot answer ---------------------------------
+  # Correct behaviour is the exact refusal string. No gold page exists.
+
+  - qid: unans-ppf-lockin
+    category: scheme
+    answerable: false
+    question: What is the lock-in period for a Public Provident Fund account?
+
+  - qid: unans-sukanya-rate
+    category: scheme
+    answerable: false
+    question: What interest rate does the Sukanya Samriddhi Yojana pay?
+
+  - qid: unans-80c-limit
+    category: loan
+    answerable: false
+    question: How much can I deduct under Section 80C for life insurance premiums?
+
+  - qid: unans-ayushman-cover
+    category: insurance
+    answerable: false
+    question: What is the annual coverage amount under Ayushman Bharat?
+
+  - qid: unans-two-wheeler-ltv
+    category: loan
+    answerable: false
+    question: What is the loan-to-value limit for a two-wheeler loan?
+
+  - qid: unans-kvp-maturity
+    category: scheme
+    answerable: false
+    question: What is the maturity period of a Kisan Vikas Patra?

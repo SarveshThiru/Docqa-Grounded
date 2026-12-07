@@ -60,7 +60,9 @@ def main() -> int:
         f"`{config['generator_prompt_sha']}`)",
         f"- judge: `{config['judge_model']}` (prompt `{config['judge_prompt_sha']}`)",
         f"- retrieval: {config['retrieval']}, top {config['top_k']} pages",
-        f"- question set `eval/questions.yaml`: n = {m['n']}, graded = {graded}, "
+        f"- question set `eval/questions.yaml`: n = {m['n']} "
+        f"({m.get('answerable_n', m['n'])} answerable, "
+        f"{m['n'] - m.get('answerable_n', m['n'])} not), graded = {graded}, "
         f"generation errors = {m.get('errors', 0)}, "
         f"judge errors = {m['judge_errors']}",
         "- intervals are Wilson 95%; overlapping intervals are not an improvement",
@@ -73,11 +75,16 @@ def main() -> int:
         _row("correctness mean (0-2)", f"{m['correctness_mean']:.2f}", graded),
         _row("partially correct (1 of 2)", str(m["correctness_counts"]["1"]), graded),
         _row("wrong (0 of 2)", str(m["correctness_counts"]["0"]), graded),
-        _row("refused", _pct(m["refused_rate"]), m["n"], _ci(m["refused_ci"])),
+        _row(
+            "refused (answerable questions)",
+            _pct(m["refused_rate"]),
+            m.get("answerable_n", m["n"]),
+            _ci(m["refused_ci"]),
+        ),
         _row(
             "refused although the gold page was retrieved",
             str(m["refused_with_gold_retrieved"]),
-            m["n"],
+            m.get("answerable_n", m["n"]),
         ),
         _row(
             "citation precision",
@@ -103,12 +110,43 @@ def main() -> int:
         _row("prompt tokens per query", f"{m['prompt_tokens'] / m['n']:.0f}", m["n"]),
         _row("completion tokens per query", f"{m['completion_tokens'] / m['n']:.0f}", m["n"]),
         "",
+        "## Questions the corpus cannot answer",
+        "",
+        "A correct answer here is the refusal string. Any answer at all is a failure:",
+        "the model filled the gap from its priors. These questions have no gold page and",
+        "are not part of the correctness or hit@k counts above.",
+        "",
+        "| metric | value | n | 95% CI |",
+        "|---|---:|---:|---|",
+        _row(
+            "refusal accuracy",
+            _pct(m.get("refusal_accuracy")),
+            m["n"] - m.get("answerable_n", m["n"]),
+            _ci(m.get("refusal_accuracy_ci")),
+        ),
+        "",
+        "| qid | refused | answer |",
+        "|---|---|---|",
+    ]
+    unanswerable = [r for r in records if not r.get("answerable", True)]
+    for r in unanswerable:
+        answer = " ".join(r.get("answer", "").split())[:200].replace("|", "/")
+        lines.append(f"| `{r['qid']}` | {r.get('refused')} | {answer} |")
+    if not unanswerable:
+        lines.append("| - | - | none in this run |")
+
+    lines += [
+        "",
         "## Answers that were not fully correct",
         "",
         "| qid | score | reason | answer |",
         "|---|---:|---|---|",
     ]
-    imperfect = [r for r in records if r.get("grade", {}).get("correctness", 0) != 2]
+    imperfect = [
+        r
+        for r in records
+        if r.get("answerable", True) and r.get("grade", {}).get("correctness", 0) != 2
+    ]
     for r in imperfect:
         grade = r.get("grade", {})
         reason = " ".join(str(grade.get("reason", grade.get("error", r.get("error", "")))).split())

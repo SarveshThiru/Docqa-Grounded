@@ -48,11 +48,13 @@ answer-side keys absent: `gold` is a `[doc, page]` pair list, `retrieved` holds
 `doc`, `page`, `chunk_id`, `score`, `section`, and `latency_ms` is a number.
 Adding answer-side keys later does not change the retrieval fields.
 
-Answer runs (`kind: "answers"`) add `answer`, `citations`, `out_of_range`, `refused`,
-`gold_retrieved`, `usage` (prompt/completion tokens) and `grade` (`correctness`,
-`unsupported`, `reason`). `latency_ms` is retrieval plus generation; the judge call is
-not in it. The judge model and both prompt hashes are in `run.json`, and the judge is
-always a different model from the generator.
+Answer runs (`kind: "answers"`) add `answerable`, `answer`, `citations`, `out_of_range`,
+`refused`, `gold_retrieved`, `usage` (prompt/completion tokens) and, for answerable
+questions only, `grade` (`correctness`, `unsupported`, `reason`). `latency_ms` is
+retrieval plus generation; the judge call is not in it. The judge model and both prompt
+hashes are in `run.json`, and the judge is always a different model from the generator.
+A question with `answerable: false` has no `gold`, is never graded, and is scored only
+by whether it was refused.
 
 What these metrics do and do not measure yet:
 
@@ -63,9 +65,10 @@ What these metrics do and do not measure yet:
   are not annotated, pages are.
 - `hallucination_rate` is the judge's unsupported-citation list, not a span-level
   entailment check.
-- `refusal_accuracy` is not computed: the unanswerable subset does not exist yet, so
-  no refusal can be called correct. `refused_with_gold_retrieved` is the conservative
-  stand-in, and it is not the same thing.
+- `refusal_accuracy` is measured only on the six v3 questions the corpus cannot answer.
+  Answerable refusals are reported as `refused_rate` and are not counted as correct; a
+  refusal there means retrieval did not supply the gold page, which
+  `refused_with_gold_retrieved` separates and is not the same thing.
 - `cost_per_query_usd` is not recorded: the NVIDIA NIM endpoint reports tokens, not
   charges. Tokens per query are in `metrics.json`.
 

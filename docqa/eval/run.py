@@ -78,7 +78,10 @@ def main() -> int:
     args = parser.parse_args()
 
     data = yaml.safe_load(args.questions.read_text(encoding="utf-8"))
-    questions = [q for q in data["questions"] if not q.get("retired")]
+    questions = [
+        q for q in data["questions"]
+        if not q.get("retired") and q.get("answerable", True)
+    ]
     manifest = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))
     question_hash = hashlib.sha256(args.questions.read_bytes()).hexdigest()
     sha, dirty = _git_sha()

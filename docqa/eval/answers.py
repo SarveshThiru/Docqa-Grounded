@@ -229,6 +229,7 @@ def main() -> int:
             record = {
                 "qid": q["qid"],
                 "question": q["question"],
+                "answerable": q.get("answerable", True),
                 "gold": gold,
                 "error": f"{type(exc).__name__}: {exc}"[:300],
             }
@@ -246,6 +247,7 @@ def main() -> int:
             {
                 "qid": q["qid"],
                 "question": q["question"],
+                "answerable": q.get("answerable", True),
                 "gold": gold,
                 "retrieved": [{"doc": h.doc_id, "page": h.page} for h in hits],
                 "answer": result.text,
@@ -284,7 +286,7 @@ def main() -> int:
         ]
         return record
 
-    to_grade = [r for r in records if "_cited" in r]
+    to_grade = [r for r in records if "_cited" in r and r["answerable"]]
     # Judging is one remote call per question and dominates wall time; the calls are
     # independent, so they run concurrently. Results are written in question order.
     with ThreadPoolExecutor(max_workers=args.judge_workers) as pool:
@@ -300,13 +302,16 @@ def main() -> int:
     for record in records:
         record.pop("_cited", None)
         record.pop("_hits", None)
-        record.setdefault("grade", {"error": "no grade"})
+        if record["answerable"]:
+            record.setdefault("grade", {"error": "no grade"})
 
     with (run_dir / "records.jsonl").open("w", encoding="utf-8") as fh:
         for record in records:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    graded = [r for r in records if "correctness" in r["grade"]]
+    answerable_records = [r for r in records if r["answerable"]]
+    unanswerable = [r for r in records if not r["answerable"]]
+    graded = [r for r in answerable_records if "correctness" in r["grade"]]
     supported, citation_n, invented_citations = citation_scores(graded)
     recall_hits = sum(
         1
@@ -314,7 +319,7 @@ def main() -> int:
         if any(tuple(pair) in set(map(tuple, r["citations"])) for pair in r["gold"])
     )
     unsupported = sum(1 for r in graded if r["unsupported_pages"])
-    refused_rows = [r for r in records if r.get("refused")]
+    refused_rows = [r for r in answerable_records if r.get("refused")]
     metrics = {
         "run_id": run_id,
         "kind": "answers",
@@ -325,11 +330,26 @@ def main() -> int:
             1 for r in records if "grade" in r and "correctness" not in r["grade"]
         ),
         "refused": len(refused_rows),
-        "refused_rate": len(refused_rows) / len(records) if records else None,
-        "refused_ci": list(wilson(len(refused_rows), len(records))),
-        "refused_with_gold_retrieved": sum(
-            1 for r in records if r.get("refused") and r.get("gold_retrieved")
+        "answerable_n": len(answerable_records),
+        "refused_rate": (
+            len(refused_rows) / len(answerable_records) if answerable_records else None
         ),
+        "refused_ci": list(wilson(len(refused_rows), len(answerable_records))),
+        "refused_with_gold_retrieved": sum(
+            1 for r in answerable_records if r.get("refused") and r.get("gold_retrieved")
+        ),
+        "correct_refusals": sum(1 for r in unanswerable if r.get("refused")),
+        "refusal_accuracy": (
+            sum(1 for r in unanswerable if r.get("refused")) / len(unanswerable)
+            if unanswerable
+            else None
+        ),
+        "refusal_accuracy_ci": list(
+            wilson(sum(1 for r in unanswerable if r.get("refused")), len(unanswerable))
+        ),
+        "answered_unanswerable": [
+            r["qid"] for r in unanswerable if not r.get("refused")
+        ],
         "correctness_mean": (
             sum(r["grade"]["correctness"] for r in graded) / len(graded) if graded else None
         ),
