@@ -50,7 +50,12 @@ def _git_sha() -> tuple[str, bool]:
         ).strip()
         dirty = bool(
             subprocess.check_output(
-                ["git", "status", "--porcelain"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+                # Untracked run directories and generated reports are outputs, not
+                # source: including them would mark every run dirty after the first.
+                ["git", "status", "--porcelain", "--untracked-files=no"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
             ).strip()
         )
         return sha, dirty
