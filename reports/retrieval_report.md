@@ -6,34 +6,28 @@ Do not edit by hand.
 - question set: `eval/questions.yaml`, n = 45
 - metric definitions: `EXPERIMENTS.md`
 - intervals are Wilson 95%; overlapping intervals are not an improvement
-- latency is one sample per config. The reranked configs varied by about a
-  fifth between repeated runs, so read their p95 as an order of magnitude.
+- latency is one sample per config and includes loading the full text of the
+  returned pages, which is what the generator receives
 
 | config | n | hit@5 (95% CI) | hit@10 (95% CI) | MRR@10 | p50 ms | p95 ms | run |
 |---|---:|---|---|---:|---:|---:|---|
-| `vector` | 45 | 55.6% (41.2%-69.1%) | 68.9% (54.3%-80.5%) | 0.451 | 65 | 85 | `2026-12-07T09-46_bge-base-en-v1.5_c800_vector_rr-off_nollm` |
-| `text` | 45 | 46.7% (32.9%-60.9%) | 62.2% (47.6%-74.9%) | 0.330 | 14 | 28 | `2026-12-07T09-46_bge-base-en-v1.5_c800_text_rr-off_nollm` |
-| `hybrid` | 45 | 55.6% (41.2%-69.1%) | 71.1% (56.6%-82.3%) | 0.377 | 78 | 93 | `2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid_rr-off_nollm` |
-| `hybrid-w50` | 45 | 57.8% (43.3%-71.0%) | 68.9% (54.3%-80.5%) | 0.402 | 78 | 89 | `2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid-w50_rr-off_nollm` |
-| `hybrid-w25` | 45 | 55.6% (41.2%-69.1%) | 68.9% (54.3%-80.5%) | 0.424 | 73 | 82 | `2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid-w25_rr-off_nollm` |
-| `hybrid+rerank10` | 45 | 57.8% (43.3%-71.0%) | 71.1% (56.6%-82.3%) | 0.443 | 465 | 690 | `2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid-rerank10_rr-on_nollm` |
-| `hybrid+rerank` | 45 | 68.9% (54.3%-80.5%) | 75.6% (61.3%-85.8%) | 0.502 | 4113 | 7959 | `2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid-rerank_rr-on_nollm` |
+| `vector` | 45 | 60.0% (45.5%-73.0%) | 73.3% (59.0%-84.0%) | 0.468 | 67 | 82 | `2026-12-07T10-15_bge-base-en-v1.5_c800_vector_rr-off_nollm` |
+| `text` | 45 | 51.1% (37.0%-65.0%) | 68.9% (54.3%-80.5%) | 0.343 | 15 | 28 | `2026-12-07T10-15_bge-base-en-v1.5_c800_text_rr-off_nollm` |
+| `hybrid` | 45 | 62.2% (47.6%-74.9%) | 73.3% (59.0%-84.0%) | 0.389 | 73 | 82 | `2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid_rr-off_nollm` |
+| `hybrid-w50` | 45 | 62.2% (47.6%-74.9%) | 71.1% (56.6%-82.3%) | 0.415 | 74 | 83 | `2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid-w50_rr-off_nollm` |
+| `hybrid-w25` | 45 | 60.0% (45.5%-73.0%) | 75.6% (61.3%-85.8%) | 0.447 | 74 | 86 | `2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid-w25_rr-off_nollm` |
+| `hybrid+rerank10` | 45 | 62.2% (47.6%-74.9%) | 73.3% (59.0%-84.0%) | 0.467 | 1118 | 2294 | `2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid-rerank10_rr-on_nollm` |
+| `hybrid+rerank` | 45 | 62.2% (47.6%-74.9%) | 80.0% (66.2%-89.1%) | 0.462 | 4863 | 9573 | `2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid-rerank_rr-on_nollm` |
 
 ## What the numbers say
 
 - The lexical leg is measured on its own: BM25 (`text`) beats the Postgres
   full-text implementation it replaced. That implementation is in the run
   history, not in the code.
-- `hybrid` fuses vector and BM25 with equal-weight RRF. Down-weighting the
-  lexical leg lowers hit@10; the differences are inside the intervals, so the
-  equal-weight default stays.
-- `hybrid` has the highest hit@10 of the non-reranked configs but a lower
-  MRR@10 than `vector` alone. The intervals overlap at this n, so these two
-  are not distinguishable with this question set. A larger set is the only
-  way to settle it.
-- Reranking over 50 candidates has the best hit@5 and MRR in the table. Over
-  10 candidates the gain mostly disappears, so the gain comes from reaching
-  candidates that fusion ranked below the shortlist, not from a better
-  ordering of the top few. Both reranked configs cost orders of magnitude
-  more latency, which is why the feature ships off by default; see
-  `DECISIONS.md`.
+- `hybrid+rerank` has the highest hit@10 (80.0%). `hybrid-w25`'s interval overlaps it, so the ordering is not established at this n.
+- `vector` has the highest MRR@10 (0.468), a point estimate with no
+  interval: a gap of a few thousandths is not a result.
+- Reranking is led by `hybrid+rerank` at 80.0% hit@10 against 75.6% for `hybrid-w25`,
+  a gap of +4.4 points where the intervals overlap, so it is not established.
+  It costs 112x that config's p95 latency (9573 ms vs 86 ms), which is why the
+  feature ships off by default; see `DECISIONS.md`.

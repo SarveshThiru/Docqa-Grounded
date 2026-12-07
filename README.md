@@ -21,8 +21,8 @@ actual clause, cites the document and page, and refuses when the clause is absen
 
 Documents are parsed page by page, scanned pages fall back to OCR, and PII (Aadhaar,
 PAN, phone, account numbers) is redacted **before** anything is indexed. A question in
-Tamil, Hindi or English is translated to English for retrieval, answered from retrieved
-chunks only, and returned in the user's language with page-level citations. Retrieval
+Tamil, Hindi or English is translated to English for retrieval, answered from the
+retrieved pages only, and returned in the user's language with page-level citations. Retrieval
 is hybrid: pgvector cosine plus in-process BM25, fused with RRF. A cross-encoder
 reranker is implemented and measured but off by default, because it misses the
 200 ms retrieval budget on CPU by more than an order of magnitude (`DECISIONS.md`

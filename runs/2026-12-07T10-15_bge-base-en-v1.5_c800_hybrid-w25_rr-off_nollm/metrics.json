@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-12-07T10-15_bge-base-en-v1.5_c800_hybrid-w25_rr-off_nollm",
+  "config": "hybrid-w25",
+  "n": 45,
+  "hit@5": 0.6,
+  "hit@5_ci": [
+    0.4545,
+    0.7298
+  ],
+  "hit@5_count": 27,
+  "hit@10": 0.7556,
+  "hit@10_ci": [
+    0.6133,
+    0.8576
+  ],
+  "hit@10_count": 34,
+  "mrr@10": 0.4469,
+  "p50_latency_ms": 74.3,
+  "p95_latency_ms": 85.8
+}

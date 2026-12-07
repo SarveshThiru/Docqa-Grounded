@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from docqa.eval.metrics import hit_at_k, mrr_at_k, percentile, summarise, wilson
-from docqa.eval.report import _cutoff
+from docqa.eval.report import _cutoff, _overlaps
 from docqa.retrieve import rrf
 from docqa.models import Hit
 
@@ -66,3 +66,9 @@ def test_report_picks_the_largest_cutoff_not_the_first_key() -> None:
     metrics = {"n": 3, "hit@5": 0.5, "hit@5_count": 1, "hit@10": 0.9, "hit@10_count": 3}
     assert _cutoff(metrics) == 10
     assert _cutoff({"hit@4": 0.0, "hit@4_count": 0}) == 4
+
+
+def test_report_overlap_matches_interval_arithmetic() -> None:
+    assert _overlaps((0.40, 0.60), (0.55, 0.70))
+    assert _overlaps((0.40, 0.60), (0.60, 0.80))
+    assert not _overlaps((0.40, 0.55), (0.60, 0.80))

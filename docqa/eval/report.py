@@ -50,6 +50,10 @@ def _cutoff(metrics: dict) -> int:
     )
 
 
+def _overlaps(a: tuple[float, float], b: tuple[float, float]) -> bool:
+    return a[0] <= b[1] and b[0] <= a[1]
+
+
 def main() -> int:
     latest = _latest_by_config()
     if not latest:
@@ -67,6 +71,45 @@ def main() -> int:
         )
 
     n = next(iter(latest.values()))[1]["n"]
+    metrics = {config: data for config, (_, data) in latest.items()}
+    hit_key = f"hit@{k}"
+
+    def overlaps(a: str, b: str) -> bool:
+        return _overlaps(metrics[a][f"{hit_key}_ci"], metrics[b][f"{hit_key}_ci"])
+
+    by_hit = sorted(metrics, key=lambda c: metrics[c][hit_key], reverse=True)
+    best_hit, runner_hit = by_hit[0], by_hit[1]
+    hit_claim = (
+        f"`{runner_hit}`'s interval overlaps it, so the ordering is not "
+        "established at this n."
+        if overlaps(best_hit, runner_hit)
+        else f"`{runner_hit}`'s interval does not overlap it, so the lead holds at this n."
+    )
+    best_mrr = max(metrics, key=lambda c: metrics[c]["mrr@10"])
+
+    reranked = [c for c in metrics if "rerank" in c]
+    plain = [c for c in metrics if "rerank" not in c]
+    rerank_lines: list[str] = []
+    if reranked and plain:
+        best_rr = max(reranked, key=lambda c: metrics[c][hit_key])
+        best_plain = max(plain, key=lambda c: metrics[c][hit_key])
+        gain = (metrics[best_rr][hit_key] - metrics[best_plain][hit_key]) * 100
+        cost = metrics[best_rr]["p95_latency_ms"] / metrics[best_plain]["p95_latency_ms"]
+        rerank_lines = [
+            f"- Reranking is led by `{best_rr}` at {_pct(metrics[best_rr][hit_key])} "
+            f"hit@{k} against {_pct(metrics[best_plain][hit_key])} for `{best_plain}`,",
+            f"  a gap of {gain:+.1f} points where "
+            + (
+                "the intervals overlap, so it is not established."
+                if overlaps(best_rr, best_plain)
+                else "the intervals do not overlap."
+            ),
+            f"  It costs {cost:.0f}x that config's p95 latency "
+            f"({metrics[best_rr]['p95_latency_ms']:.0f} ms vs "
+            f"{metrics[best_plain]['p95_latency_ms']:.0f} ms), which is why the",
+            "  feature ships off by default; see `DECISIONS.md`.",
+        ]
+
     lines = [
         "# Retrieval report",
         "",
@@ -76,8 +119,8 @@ def main() -> int:
         f"- question set: `eval/questions.yaml`, n = {n}",
         "- metric definitions: `EXPERIMENTS.md`",
         "- intervals are Wilson 95%; overlapping intervals are not an improvement",
-        "- latency is one sample per config. The reranked configs varied by about a",
-        "  fifth between repeated runs, so read their p95 as an order of magnitude.",
+        "- latency is one sample per config and includes loading the full text of the",
+        "  returned pages, which is what the generator receives",
         "",
         "| config | n | hit@5 (95% CI) | hit@10 (95% CI) | MRR@10 | p50 ms | p95 ms | run |",
         "|---|---:|---|---|---:|---:|---:|---|",
@@ -88,19 +131,12 @@ def main() -> int:
         "- The lexical leg is measured on its own: BM25 (`text`) beats the Postgres",
         "  full-text implementation it replaced. That implementation is in the run",
         "  history, not in the code.",
-        "- `hybrid` fuses vector and BM25 with equal-weight RRF. Down-weighting the",
-        "  lexical leg lowers hit@10; the differences are inside the intervals, so the",
-        "  equal-weight default stays.",
-        "- `hybrid` has the highest hit@10 of the non-reranked configs but a lower",
-        "  MRR@10 than `vector` alone. The intervals overlap at this n, so these two",
-        "  are not distinguishable with this question set. A larger set is the only",
-        "  way to settle it.",
-        "- Reranking over 50 candidates has the best hit@5 and MRR in the table. Over",
-        "  10 candidates the gain mostly disappears, so the gain comes from reaching",
-        "  candidates that fusion ranked below the shortlist, not from a better",
-        "  ordering of the top few. Both reranked configs cost orders of magnitude",
-        "  more latency, which is why the feature ships off by default; see",
-        "  `DECISIONS.md`.",
+        f"- `{best_hit}` has the highest hit@{k} ({_pct(metrics[best_hit][hit_key])}). "
+        f"{hit_claim}",
+        f"- `{best_mrr}` has the highest MRR@{k} "
+        f"({metrics[best_mrr]['mrr@10']:.3f}), a point estimate with no",
+        "  interval: a gap of a few thousandths is not a result.",
+        *rerank_lines,
         "",
     ]
     OUT.parent.mkdir(parents=True, exist_ok=True)

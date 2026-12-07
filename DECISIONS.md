@@ -379,6 +379,8 @@ consumed three of ten slots, hiding other pages.
 **Evidence.** `reports/retrieval_report.md` regenerated from the runs of this commit;
 `tests/test_retrieve.py` pins the collapse, the page ordering and the score. The
 worked example above was reproduced end to end with `python -m docqa ... --answer`.
+The retrieval figures quoted in P2-b and P2-e were measured on chunk-level results and
+are superseded by this entry; the table in the report is the live number.
 
 **Revisit if.** Context budget becomes binding: full pages raised a question from
 about 1.5k to about 5.8k prompt tokens, with a p99 page of 7.1k characters. If cost

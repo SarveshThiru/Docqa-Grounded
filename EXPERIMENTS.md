@@ -34,7 +34,9 @@ prompt file hashes, temperature, seed, top_k, chunk size/overlap, and the machin
 ```
 
 Rules:
-- `retrieved` is the full ranked list that the generator saw, not a sample.
+- `retrieved` is the full ranked list that the generator saw, not a sample. Each
+  entry is one page carrying all of its chunks, ordered; `chunk_id` is the best
+  matching chunk of that page.
 - `gold_pages` is written by the question author before the run. It is never edited
   after seeing results; a bad question is retired and a new `qid` is created.
 - `answer` is the raw model output. Citation rendering happens later.
@@ -50,7 +52,7 @@ Adding answer-side keys later does not change the retrieval fields.
 
 | Metric | Definition |
 |---|---|
-| `hit@k` | ≥1 gold page appears among the top-k retrieved chunks |
+| `hit@k` | ≥1 gold page appears among the top-k retrieved pages (chunks of a page are collapsed first) |
 | `mrr@k` | mean of 1/rank of the first gold page |
 | `citation_precision` | fraction of cited (doc,page) that contain a gold span |
 | `citation_recall` | fraction of gold spans that are cited |
