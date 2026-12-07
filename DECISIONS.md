@@ -537,3 +537,28 @@ aggregate, and the report shows both runs' records.
 
 **Revisit if.** The unanswerable subset grows, the generator changes, or a model that
 refuses less is tried: the pair of numbers is comparable only when both are reported.
+
+## P3-f — Multilingual is query→English, generate→English, translate back
+
+**Chosen.** Three languages (English, Tamil, Hindi). The corpus and the generator run in
+English (D1). A non-English question is translated by a dedicated prompt
+(`docqa/translate.py` `QUERY_SYSTEM`), retrieval and grounded generation happen in
+English, and the answer is translated by a second prompt (`ANSWER_SYSTEM`) that keeps
+every citation marker `[n]` exactly where it is. Refusals are fixed sentences in each
+language (`REFUSALS`), not model calls.
+
+**Why not generate in the target language.** The generator was measured and tuned in
+English; generating directly in Tamil or Hindi would be a separate prompt, a separate
+judge, and a separate correctness number — an unmeasured configuration. Translating the
+already-graded English answer keeps the one measured path and only adds translation
+quality on top.
+
+**Rejected.** End-to-end generation in Tamil/Hindi, and translating the question then
+generating in the target language. Both add unmeasured surface area.
+
+**Evidence.** `docqa/translate.py`, `docqa/pipeline.py`, `tests/test_pipeline.py` (4
+tests pass). Probe on three questions in all three languages: citations preserved
+(`mismatch = []`), English answers identical, Tamil and Hindi translations accurate.
+
+**Revisit if.** A language-specific generator scores higher on a dedicated evaluation,
+or the translator drops a citation on a question the generator got right.
