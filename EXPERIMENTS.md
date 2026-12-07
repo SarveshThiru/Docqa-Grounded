@@ -56,6 +56,11 @@ hashes are in `run.json`, and the judge is always a different model from the gen
 A question with `answerable: false` has no `gold`, is never graded, and is scored only
 by whether it was refused.
 
+Multilingual runs (`kind: "answers_multilingual"`) add `lang`, `query_english`,
+`mismatch` (dropped citation numbers), `english` (the English answer before translation),
+and translation usage in `usage`. The generator and judge are unchanged; only the
+translation prompts and their hashes are added to `run.json`.
+
 What these metrics do and do not measure yet:
 
 - `citation_precision` is counted per citation and includes invented citation numbers
@@ -98,7 +103,7 @@ intervals overlap is reported as "not distinguishable at this n", not as an impr
 | reranker | off / MiniLM-L6 | measured in Phase 2 (P2-b): off, revisit on GPU |
 | embedding | `BAAI/bge-base-en-v1.5` / `intfloat/multilingual-e5-large` | best chunk, rerank off |
 | LLM | 2 providers, different families | best retrieval config |
-| translation | model-translate vs. answer-model-translate | best retrieval config |
+| translation | English→Tamil/Hindi via dedicated prompts | best retrieval config |
 
 One axis changes at a time. The final table includes the baseline and the winner, plus
 every run directory. Negative results stay in the table.

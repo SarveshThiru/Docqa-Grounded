@@ -4,11 +4,12 @@ Multilingual (English / Tamil / Hindi) question answering over Indian financial 
 government documents — insurance policy wordings, loan terms, and scheme guidelines —
 with page-level citations and a reproducible evaluation pipeline.
 
-**Status: Phase 3 (grounded answers).** Retrieval, page-level citations and grounded
-answering are built and measured; the multilingual path and the CI regression gate are
-next. Retrieval results live in `reports/retrieval_report.md` and answer results in
-`reports/answers_report.md`, both generated from `runs/<run_id>/`. No number appears
-anywhere in this repo without a run directory behind it; see `EXPERIMENTS.md`.
+**Status: Phase 3 (grounded answers + multilingual).** Retrieval, page-level citations,
+grounded answering, and query→English→translation are built and measured; the CI
+regression gate is next. Retrieval results live in `reports/retrieval_report.md` and
+answer results in `reports/answers_report.md`, both generated from `runs/<run_id>/`. No
+number appears anywhere in this repo without a run directory behind it; see
+`EXPERIMENTS.md`.
 
 ## The problem
 
@@ -41,6 +42,8 @@ data/chunks.jsonl       section-aware chunks with page metadata (generated)
 docqa/ingest/           fetch, extract, OCR fallback, PII redaction, chunking
 docqa/retrieve.py       pgvector + BM25, RRF fusion, optional rerank
 docqa/generate.py       grounded answer with passage-number citations
+docqa/translate.py      query→English, answer→Tamil/Hindi
+docqa/pipeline.py       multilingual end-to-end path
 docqa/llm.py            NVIDIA NIM client (OpenAI-compatible)
 docqa/eval/             question set runner, metrics, report generators
 eval/questions.yaml     pre-registered questions with gold pages
