@@ -452,3 +452,52 @@ failure is recorded as `judge_errors`, never silently scored 0.
 
 **Revisit if.** The judge's unsupported list disagrees with a hand check of the sample.
 Then the prompt is what changes, the hash changes with it, and the run is redone.
+
+---
+
+## P3-d — The answer path measured: citations are precise, recall is the weak number
+
+**Measured.** On 45 questions (44 graded, 1 judge timeout) with
+`nvidia/nemotron-3.5-bolt-e4b` generating from the top 8 pages and
+`stepfun-ai/step-5-preview` judging:
+
+- 30 fully correct, 3 partial, 6 wrong answers, 6 refusals (5 of them graded)
+- fully correct 68.2% (Wilson 53.4-80.0, n = 44)
+- citation precision 95.1% (39 of 41 cited pages supported, n = 41)
+- citation recall 52.3% (23 of 44 answers cite the gold page)
+- hallucination 4.5% (2 of 44 answers cite a page that does not support the sentence)
+- 0 invented citation numbers
+- p50 928 ms, p95 1761 ms; 6041 prompt and 47 completion tokens per query
+
+**Refusals.** Six, and in every one the gold page was outside the retrieved eight. The
+model did not guess; retrieval did not supply the page. That is the refusal path working
+as specified. It is not `refusal_accuracy`: that needs questions the corpus cannot
+answer, which do not exist yet.
+
+**The confident wrong answers are the finding.** Six, and they fail differently.
+`hdfc-maternity` says the policy covers maternity when the gold page carries
+`Maternity: Code - Excl18`. `criti-cap` reports a 10 Lacs category cap where the gold page
+caps angioplasty at 50% or Rs 20 Lacs. `g360-cancellation` states the document never
+mentions the policy it is named after and cites an SBI passage. A refusal is visible; a
+confident wrong answer is not.
+
+**Prompt iteration, one variable.** The first run of this harness had the model list every
+page that touched the topic: precision 70.6% on 68 citations, hallucination 17.5% on 40
+graded answers, 2 invented citation numbers. Rewriting one instruction ("cite the one
+passage that states the fact") moved precision to 95.1%, hallucination to 4.5%,
+completion tokens from 86 to 47 per query, and invented citations to zero. Recall fell
+from 62.5% to 52.3% for a mechanical reason: one citation cannot name both the best
+passage and the gold page when they are different pages. Correctness did not move outside
+its interval (72.5% of 40 before, 68.2% of 44 after).
+
+**Known limits.** One judge call in 45 exceeded its budget and is recorded as
+`judge_errors`, never silently scored 0; stepfun needed 4000 tokens and minutes on one
+comparison, so the judge is the slow, fragile half of the harness. Citation recall is a
+lower bound: gold is one page, and a correct answer may cite a sibling that says the same
+thing.
+
+**Evidence.** `runs/2026-12-07T11-55_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview/`
+and `reports/answers_report.md`.
+
+**Revisit if.** The unanswerable subset lands, so refusal accuracy becomes a real number,
+or the generator or k changes.
