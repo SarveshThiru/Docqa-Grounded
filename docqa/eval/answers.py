@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -175,6 +176,7 @@ def main() -> int:
     parser.add_argument("--judge-model", default="stepfun-ai/step-5-preview")
     parser.add_argument("--k", type=int, default=TOP_K)
     parser.add_argument("--limit", type=int, default=0, help="only the first N questions")
+    parser.add_argument("--judge-workers", type=int, default=4)
     args = parser.parse_args()
 
     data = yaml.safe_load(args.questions.read_text(encoding="utf-8"))
@@ -205,6 +207,7 @@ def main() -> int:
             "generator_prompt_sha": hashlib.sha256(GENERATE_SYSTEM.encode()).hexdigest()[:16],
             "judge_model": args.judge_model,
             "judge_prompt_sha": hashlib.sha256(JUDGE_SYSTEM.encode()).hexdigest()[:16],
+            "judge_workers": args.judge_workers,
         },
         "machine": {
             "platform": platform.platform(),
@@ -239,41 +242,65 @@ def main() -> int:
             for number, hit in enumerate(hits, start=1)
             if (hit.doc_id, hit.page) in result.citations
         ]
-        grade = judge(
-            q["question"],
-            gold_text(pages, gold),
-            result.text,
-            [(number, hit.content) for number, hit in cited],
-            args.judge_model,
+        records.append(
+            {
+                "qid": q["qid"],
+                "question": q["question"],
+                "gold": gold,
+                "retrieved": [{"doc": h.doc_id, "page": h.page} for h in hits],
+                "answer": result.text,
+                "citations": [list(pair) for pair in result.citations],
+                "out_of_range": result.out_of_range,
+                "refused": result.refused,
+                "gold_retrieved": any(
+                    pair in {(h.doc_id, h.page) for h in hits} for pair in gold
+                ),
+                "usage": result.usage,
+                "latency_ms": round(elapsed, 1),
+                "_cited": [(number, hit.content) for number, hit in cited],
+                "_hits": [(h.doc_id, h.page) for h in hits],
+            }
         )
-        unsupported_pairs = [
-            [hits[number - 1].doc_id, hits[number - 1].page]
-            for number in grade.get("unsupported", [])
-            if 1 <= number <= len(hits)
-        ]
-        record = {
-            "qid": q["qid"],
-            "question": q["question"],
-            "gold": gold,
-            "retrieved": [{"doc": h.doc_id, "page": h.page} for h in hits],
-            "answer": result.text,
-            "citations": [list(pair) for pair in result.citations],
-            "out_of_range": result.out_of_range,
-            "refused": result.refused,
-            "gold_retrieved": any(pair in {(h.doc_id, h.page) for h in hits} for pair in gold),
-            "usage": result.usage,
-            "latency_ms": round(elapsed, 1),
-            "grade": grade,
-            "unsupported_pages": unsupported_pairs,
-        }
-        records.append(record)
         print(
-            f"{index:>2}/{len(questions)} {q['qid']:<24} refused={result.refused!s:<5} "
-            f"score={grade.get('correctness', '?')} "
-            f"{grade.get('reason', grade.get('error', ''))[:60]}",
+            f"generated {index:>2}/{len(questions)} {q['qid']:<24} "
+            f"refused={result.refused!s:<5} tokens={result.usage.get('prompt_tokens', 0)}",
             file=sys.stderr,
             flush=True,
         )
+
+    def grade_one(record: dict) -> dict:
+        grade = judge(
+            record["question"],
+            gold_text(pages, record["gold"]),
+            record["answer"],
+            record["_cited"],
+            args.judge_model,
+        )
+        record["grade"] = grade
+        record["unsupported_pages"] = [
+            list(record["_hits"][number - 1])
+            for number in grade.get("unsupported", [])
+            if 1 <= number <= len(record["_hits"])
+        ]
+        return record
+
+    to_grade = [r for r in records if "_cited" in r]
+    # Judging is one remote call per question and dominates wall time; the calls are
+    # independent, so they run concurrently. Results are written in question order.
+    with ThreadPoolExecutor(max_workers=args.judge_workers) as pool:
+        for done, record in enumerate(pool.map(grade_one, to_grade), start=1):
+            grade = record["grade"]
+            print(
+                f"judged    {done:>2}/{len(to_grade)} {record['qid']:<24} "
+                f"score={grade.get('correctness', '?')} "
+                f"{grade.get('reason', grade.get('error', ''))[:60]}",
+                file=sys.stderr,
+                flush=True,
+            )
+    for record in records:
+        record.pop("_cited", None)
+        record.pop("_hits", None)
+        record.setdefault("grade", {"error": "no grade"})
 
     with (run_dir / "records.jsonl").open("w", encoding="utf-8") as fh:
         for record in records:
