@@ -4,9 +4,10 @@ Multilingual (English / Tamil / Hindi) question answering over Indian financial 
 government documents — insurance policy wordings, loan terms, and scheme guidelines —
 with page-level citations and a reproducible evaluation pipeline.
 
-**Status: Phase 2 (retrieval). Retrieval is measured; answer generation is not built
-yet because it needs an LLM key.** Retrieval results live in
-`reports/retrieval_report.md`, generated from `runs/<run_id>/`. No number appears
+**Status: Phase 3 (grounded answers).** Retrieval, page-level citations and grounded
+answering are built and measured; the multilingual path and the CI regression gate are
+next. Retrieval results live in `reports/retrieval_report.md` and answer results in
+`reports/answers_report.md`, both generated from `runs/<run_id>/`. No number appears
 anywhere in this repo without a run directory behind it; see `EXPERIMENTS.md`.
 
 ## The problem
@@ -20,14 +21,14 @@ actual clause, cites the document and page, and refuses when the clause is absen
 ## Design in one paragraph
 
 Documents are parsed page by page, scanned pages fall back to OCR, and PII (Aadhaar,
-PAN, phone, account numbers) is redacted **before** anything is indexed. A question in
-Tamil, Hindi or English is translated to English for retrieval, answered from the
-retrieved pages only, and returned in the user's language with page-level citations. Retrieval
+PAN, phone, account numbers) is redacted **before** anything is indexed. A question is
+answered from the retrieved pages only, with page-level citations; translating the query
+into English and the answer back into Tamil or Hindi is the next phase. Retrieval
 is hybrid: pgvector cosine plus in-process BM25, fused with RRF. A cross-encoder
 reranker is implemented and measured but off by default, because it misses the
 200 ms retrieval budget on CPU by more than an order of magnitude (`DECISIONS.md`
 P2-b). Evaluation is a first-class component: a pre-registered question set, run
-directories, and — in Phase 3 — a CI gate that fails on regression.
+directories, and a CI gate that fails on regression (not built yet).
 
 Architecture diagram and results table: **added in Phase 6, from the actual system.**
 
@@ -39,10 +40,12 @@ data/manifest.json      what was downloaded, SHA-256, page counts (generated)
 data/chunks.jsonl       section-aware chunks with page metadata (generated)
 docqa/ingest/           fetch, extract, OCR fallback, PII redaction, chunking
 docqa/retrieve.py       pgvector + BM25, RRF fusion, optional rerank
-docqa/eval/             question set runner, metrics, report generator
+docqa/generate.py       grounded answer with passage-number citations
+docqa/llm.py            NVIDIA NIM client (OpenAI-compatible)
+docqa/eval/             question set runner, metrics, report generators
 eval/questions.yaml     pre-registered questions with gold pages
 runs/<run_id>/          run.json, records.jsonl, metrics.json (committed)
-reports/                generated ingest, PII and retrieval reports
+reports/                generated ingest, PII, retrieval and answer reports
 sql/schema.sql          Postgres + pgvector schema
 docker-compose.yml      the single Postgres service
 agents/agency/          vendored specialist role definitions (pinned)

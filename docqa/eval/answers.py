@@ -219,7 +219,7 @@ def main() -> int:
 
     records = []
     for index, q in enumerate(questions, start=1):
-        gold = [(g["doc"], g["page"]) for g in q["gold"]]
+        gold = [(g["doc"], g["page"]) for g in q.get("gold", [])]
         started = time.perf_counter()
         try:
             hits = search(q["question"], k=args.k)
