@@ -40,6 +40,9 @@ def main() -> int:
             return 2
         print("\n--- answer")
         print(result.text)
+        if result.citations:
+            pages = ", ".join(f"{doc} p{page}" for doc, page in result.citations)
+            print(f"\ncited pages: {pages}")
         if result.out_of_range:
             warned = ", ".join(str(n) for n in result.out_of_range)
             print(f"\nWARNING: cited passage numbers not in context: {warned}")

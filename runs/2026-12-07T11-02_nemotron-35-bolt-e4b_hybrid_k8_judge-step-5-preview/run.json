@@ -1,0 +1,22 @@
+{
+  "run_id": "2026-12-07T11-02_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
+  "kind": "answers",
+  "started_at": "2026-12-07T11:02:19+00:00",
+  "git_sha": "7c9296f0bb5a13361858fe7230ec97e0c9bac311",
+  "git_dirty": false,
+  "n_questions": 45,
+  "question_set_hash": "a4aff426a010767e63646d0182027f09c29f836db612f822f1b75d4524f12b6a",
+  "config": {
+    "retrieval": "hybrid",
+    "top_k": 8,
+    "generator_model": "nvidia/nemotron-3.5-bolt-e4b",
+    "generator_prompt_sha": "7208bb729e9dab3a",
+    "judge_model": "stepfun-ai/step-5-preview",
+    "judge_prompt_sha": "663b1e0e3076c446"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "python": "3.12.14"
+  }
+}

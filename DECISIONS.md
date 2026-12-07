@@ -386,3 +386,69 @@ are superseded by this entry; the table in the report is the live number.
 about 1.5k to about 5.8k prompt tokens, with a p99 page of 7.1k characters. If cost
 per query or the context window starts to bite, send the best chunk plus the page
 header instead and re-measure.
+
+---
+
+## P3-a — The model cites a passage number, and the parser owns the page
+
+**Chosen.** The context numbers its passages; the model writes `[3]`, and the parser maps
+that number through the retrieved list to `(doc, page)`. The header still shows the
+document id and page for the human reader, but the token the model must copy is a small
+integer.
+
+**Rejected.** Asking for `[doc_id pN]`. On the same prompt, two candidate models
+reproduced the fact but wrote `[doc_id p1]` literally or `[1] [8 p1]`: they invented or
+mangled the identifier. The failure was the format, not the retrieval.
+
+**Consequence.** A number outside the context is recorded as `out_of_range`, never shown
+as support, so every presented page is one the retriever returned and citation precision
+is a measurement rather than a parse. That is structural verification, not semantic:
+whether the page supports the sentence is the judge's job.
+
+**Evidence.** `tests/test_generate.py` pins the mapping, the out-of-range case and the
+refusal. `DECISIONS.md` P3-c defines who judges support.
+
+**Revisit if.** A stronger model reliably transcribes document ids and the judge needs the
+page-level identity inside the sentence. Until then the integer is the smaller contract.
+
+## P3-b — The generator is chosen for format compliance and latency first
+
+**Chosen.** `nvidia/nemotron-3.5-bolt-e4b`, set through `LLM_MODEL`. It followed the
+passage-number format, answered from eight full pages without spending the budget on
+reasoning, and returned only the answer.
+
+**Rejected.** `meta/llama-3.3-70b-instruct`, the first default, was retired from the
+catalog (HTTP 410). `mistralai/mistral-large-4-1t-a52b` spent its budget on reasoning and
+returned an empty answer. `moonshotai/kimi-k3.1-pro` and
+`stepfun-ai/step-5-preview` were correct but took seconds to minutes per answer.
+`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` mangled the citation to `[1] p1`.
+
+**Why.** Model choice is a compliance and latency decision before it is a quality
+decision: a model that cannot cite inside the budget cannot be evaluated at all. Quality
+is then measured, not assumed — answer correctness is in the answer reports, and the
+model is a config field, so a better one is a new run, not a rewrite.
+
+**Revisit if.** Correctness scores show the small model is the bottleneck while retrieval
+did supply the gold page. The ablations in `EXPERIMENTS.md` name the axis.
+
+## P3-c — The judge is a different model, and its prompt is hashed
+
+**Chosen.** `stepfun-ai/step-5-preview` judges, not the generator: one call per question,
+strict JSON, shown the gold page and the texts of the passages the answer cited. It
+returns correctness 0/1/2 and the passage numbers whose sentence the passage does not
+support.
+
+**Rejected.** Self-grading, and ungraded manual reading. A model grading itself is not
+evidence; manual scores leave no run artifact. Human review is a spot check on top of the
+judge, not the metric.
+
+**Why.** Correctness and hallucination are judgments, so the judge must be named in
+`run.json` with a hashed prompt. Separating judge and generator makes "the answer is
+right" and "the answer cites support" two independent readings of the same text. A judge
+failure is recorded as `judge_errors`, never silently scored 0.
+
+**Evidence.** `run.json` carries `judge_model` and `judge_prompt_sha`; `run.json` and
+`metrics.json` are the only inputs to `reports/answers_report.md`.
+
+**Revisit if.** The judge's unsupported list disagrees with a hand check of the sample.
+Then the prompt is what changes, the hash changes with it, and the run is redone.
