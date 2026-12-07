@@ -120,7 +120,7 @@ def judge(
         },
     ]
     try:
-        raw, usage = chat(messages, model=model, max_tokens=700)
+        raw, usage = chat(messages, model=model, max_tokens=2000)
     except Exception as exc:
         return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": {}}
     match = _JSON.search(raw)
@@ -131,7 +131,7 @@ def judge(
             raw, retry_usage = chat(
                 messages + [{"role": "user", "content": "Return the JSON object now."}],
                 model=model,
-                max_tokens=700,
+                max_tokens=2000,
             )
         except Exception as exc:
             return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": usage}
@@ -321,7 +321,9 @@ def main() -> int:
         "n": len(records),
         "graded": len(graded),
         "errors": sum(1 for r in records if "error" in r),
-        "judge_errors": len(graded) - sum(1 for r in graded if "correctness" in r["grade"]),
+        "judge_errors": sum(
+            1 for r in records if "grade" in r and "correctness" not in r["grade"]
+        ),
         "refused": len(refused_rows),
         "refused_rate": len(refused_rows) / len(records) if records else None,
         "refused_ci": list(wilson(len(refused_rows), len(records))),
