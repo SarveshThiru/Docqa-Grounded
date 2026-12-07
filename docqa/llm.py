@@ -31,10 +31,15 @@ def client() -> OpenAI:
     return OpenAI(base_url=BASE_URL, api_key=key, timeout=TIMEOUT_S)
 
 
-def chat(messages: list[dict], temperature: float = 0.0, max_tokens: int = 700) -> tuple[str, dict]:
+def chat(
+    messages: list[dict],
+    temperature: float = 0.0,
+    max_tokens: int = 700,
+    model: str | None = None,
+) -> tuple[str, dict]:
     """Return (text, usage). Usage is what the grader and the cost metric need."""
     response = client().chat.completions.create(
-        model=MODEL,
+        model=model or MODEL,
         messages=messages,
         temperature=temperature,
         max_tokens=max_tokens,

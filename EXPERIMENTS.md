@@ -48,6 +48,27 @@ answer-side keys absent: `gold` is a `[doc, page]` pair list, `retrieved` holds
 `doc`, `page`, `chunk_id`, `score`, `section`, and `latency_ms` is a number.
 Adding answer-side keys later does not change the retrieval fields.
 
+Answer runs (`kind: "answers"`) add `answer`, `citations`, `out_of_range`, `refused`,
+`gold_retrieved`, `usage` (prompt/completion tokens) and `grade` (`correctness`,
+`unsupported`, `reason`). `latency_ms` is retrieval plus generation; the judge call is
+not in it. The judge model and both prompt hashes are in `run.json`, and the judge is
+always a different model from the generator.
+
+What these metrics do and do not measure yet:
+
+- `citation_precision` is counted per citation and includes invented citation numbers
+  as unsupported; `citation_n` is in `metrics.json`. Citations cluster within a
+  question, so its interval is optimistic.
+- `citation_recall` is "the gold page was cited", not "the gold span was cited": spans
+  are not annotated, pages are.
+- `hallucination_rate` is the judge's unsupported-citation list, not a span-level
+  entailment check.
+- `refusal_accuracy` is not computed: the unanswerable subset does not exist yet, so
+  no refusal can be called correct. `refused_with_gold_retrieved` is the conservative
+  stand-in, and it is not the same thing.
+- `cost_per_query_usd` is not recorded: the NVIDIA NIM endpoint reports tokens, not
+  charges. Tokens per query are in `metrics.json`.
+
 ## Metrics (definitions fixed before Phase 3)
 
 | Metric | Definition |
