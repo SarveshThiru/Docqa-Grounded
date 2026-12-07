@@ -269,13 +269,13 @@ again and D2's original shape returns.
 **Chosen.** `hybrid` retrieval without a cross-encoder. The reranker stays in the code
 as a measured option (`--rerank`), disabled by default.
 
-**Measured.** Over 50 candidates, `ms-marco-MiniLM-L-6-v2` moves hit@5 from 53.1% to
-68.8% and MRR@10 from 0.355 to 0.508 — the largest ranking gain in this phase. It costs
-**6.9-9.8 s p95** on CPU across three runs of the same config; the spread is why the
-figure is a range and not one number. Over 10 candidates it costs 0.6-1.2 s p95 and
-hit@5 falls back to 56.2%, which the best non-reranked config also reaches: the gain
-comes from rescuing candidates that fusion ranked 11-50, so the cheap shortlist buys
-almost none of it. The budget below is 200 ms.
+**Measured.** Over 50 candidates, `ms-marco-MiniLM-L-6-v2` moves hit@5 from 55.6% to
+68.9% and MRR@10 from 0.377 to 0.502 on the 45-question set (53.1% to 68.8% and 0.355
+to 0.508 on the original 32). It costs **7.0-9.8 s p95** on CPU across repeated runs of
+the same config; the spread is why the figure is a range and not one number. Over 10
+candidates it costs 0.7-1.2 s p95 and hit@5 falls back to 57.8%, which the best
+non-reranked config also reaches: the gain comes from rescuing candidates that fusion
+ranked 11-50, so the cheap shortlist buys almost none of it. The budget below is 200 ms.
 
 **Rejected.** Shipping the gain and hiding the cost; and reranking only 10 candidates,
 which costs roughly ten times `hybrid` and does not beat it on hit@5.
@@ -301,8 +301,9 @@ moves with each experiment.
 **Why.** Without a written number, "the reranker is slow" is an opinion and every future
 config debate reopens it. A constant makes the trade-off falsifiable.
 
-**Evidence.** `hybrid` p95 = 79 ms; `hybrid+rerank` p95 = 6852 ms in
-`reports/retrieval_report.md`. Recompute the budget if the reference machine changes.
+**Evidence.** `hybrid` p95 = 93 ms on the 45-question set (79 ms on the 32-question
+runs); `hybrid+rerank` p95 = 7.9-9.8 s in `reports/retrieval_report.md`. Recompute the
+budget if the reference machine changes.
 **Revisit if.** The product target changes from interactive Q&A to batch evaluation,
 where p95 latency does not matter.
 
@@ -321,3 +322,36 @@ not re-tried from memory in Phase 3.
 **Revisit if.** Chunks become much shorter or the corpus adds several near-duplicate
 products, where title disambiguation might outweigh the loss of within-document
 discrimination.
+
+---
+
+## P2-e — Question set v2: coverage is a decision, and page-exact gold has a known bias
+
+**Chosen.** 45 questions covering 28 of 34 documents. Six documents stay unasked, listed
+in `eval/questions.yaml` with the reason: one whose extracted text is a webinar schedule
+(`apy_circular`), two that duplicate a document already covered (`pmay_updated_guidelines`,
+`rbi_kfs_annex`), and three whose wording is shared verbatim with `tata_medicare`
+(`tata_medicare_select`, `premier`, `platinum`).
+
+**Rejected.** Rewriting gold pages after seeing the misses. Two `hybrid` misses
+(`pmjjby-cover`, `pmsby-premium`) retrieve a FAQ page that states the same figure as the
+rules page the gold names. Under single-page gold those count as failures even though the
+retrieved page answers the question. Editing the gold now would be tuning the labels to
+the retriever, so the runs stay as they are and the bias is stated instead.
+
+**Measured.** On v2, `vector` reaches hit@10 68.9% / MRR 0.451, `hybrid` 71.1% / 0.377.
+The intervals overlap, so the two are still not distinguishable — the same conclusion as
+v1, now on 28 documents instead of 19. Adding questions did not create a gap; it slightly
+lowered every config, and the new misses are concentrated in the group health documents
+(`hdfc_ergo_group_health`, `sbi_general_group_health`), which are dense 60-90 page
+wordings.
+
+**Why record it.** A reader of the report needs to know that a page-exact label treats a
+correct retrieval of a second source as a miss. Without this entry the 71.1% looks like a
+pure system property.
+
+**Revisit if.** Phase 3's judge scores whether a cited page supports the answer. Then
+page-exact gold stops being the only signal, and the labelling bias stops mattering.
+Paired comparisons (McNemar on per-question hits) are the right test once the set is
+large enough to have discordant pairs; Wilson intervals on a paired design are
+conservative, not wrong.

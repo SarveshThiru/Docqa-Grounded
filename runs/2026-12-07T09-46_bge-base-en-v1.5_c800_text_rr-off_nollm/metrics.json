@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-12-07T09-46_bge-base-en-v1.5_c800_text_rr-off_nollm",
+  "config": "text",
+  "n": 45,
+  "hit@5": 0.4667,
+  "hit@5_ci": [
+    0.3293,
+    0.6092
+  ],
+  "hit@5_count": 21,
+  "hit@10": 0.6222,
+  "hit@10_ci": [
+    0.4763,
+    0.7489
+  ],
+  "hit@10_count": 28,
+  "mrr@10": 0.3296,
+  "p50_latency_ms": 13.9,
+  "p95_latency_ms": 27.6
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-12-07T09-46_bge-base-en-v1.5_c800_hybrid-rerank_rr-on_nollm",
+  "config": "hybrid+rerank",
+  "n": 45,
+  "hit@5": 0.6889,
+  "hit@5_ci": [
+    0.5433,
+    0.8047
+  ],
+  "hit@5_count": 31,
+  "hit@10": 0.7556,
+  "hit@10_ci": [
+    0.6133,
+    0.8576
+  ],
+  "hit@10_count": 34,
+  "mrr@10": 0.5019,
+  "p50_latency_ms": 4113.4,
+  "p95_latency_ms": 7959.2
+}
