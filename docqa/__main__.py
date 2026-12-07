@@ -1,4 +1,4 @@
-"""Retrieval and grounded answering CLI.
+﻿"""Retrieval and grounded answering CLI.
 
     uv run python -m docqa "what is the premium for PMJJBY"
     uv run python -m docqa "what is the premium for PMJJBY" --answer
@@ -40,9 +40,9 @@ def main() -> int:
             return 2
         print("\n--- answer")
         print(result.text)
-        if result.unverified:
-            warned = ", ".join(f"{doc} p{page}" for doc, page in result.unverified)
-            print(f"\nWARNING: cited but not retrieved: {warned}")
+        if result.out_of_range:
+            warned = ", ".join(str(n) for n in result.out_of_range)
+            print(f"\nWARNING: cited passage numbers not in context: {warned}")
         if result.usage:
             print(
                 f"\ntokens in/out: {result.usage['prompt_tokens']}/"
@@ -53,3 +53,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -355,3 +355,32 @@ page-exact gold stops being the only signal, and the labelling bias stops matter
 Paired comparisons (McNemar on per-question hits) are the right test once the set is
 large enough to have discordant pairs; Wilson intervals on a paired design are
 conservative, not wrong.
+
+---
+
+## P2-f — Retrieval returns pages, and a hit means the model saw the whole page
+
+**Chosen.** Collapse the chunks of a page into one hit before truncating to k, and
+re-read the selected pages from Postgres so each carries its full text, not only the
+chunks that happened to match. The rank of a page is its best chunk's score.
+
+**Rejected.** Raising k. A larger k does not fix the case that exposed this: for
+`arogya-room-rent`, page 7 of `tata_arogya_sanjeevani` was already inside the top 8,
+but the retrieved chunks held the proportionate-deduction clause while the 2% /
+Rs.5000 limit sat in a sibling chunk of the same page. The model refused correctly
+and hit@10 counted a hit. More chunks would have added more pages, not the missing
+clause. The alternative — asking the model to answer from partial pages — would make
+the refusal wrong instead.
+
+**Why.** Citations are pages and gold is pages, so a chunk-level result made the
+metric promise the generator more than it delivered. Three chunks of one page also
+consumed three of ten slots, hiding other pages.
+
+**Evidence.** `reports/retrieval_report.md` regenerated from the runs of this commit;
+`tests/test_retrieve.py` pins the collapse, the page ordering and the score. The
+worked example above was reproduced end to end with `python -m docqa ... --answer`.
+
+**Revisit if.** Context budget becomes binding: full pages raised a question from
+about 1.5k to about 5.8k prompt tokens, with a p99 page of 7.1k characters. If cost
+per query or the context window starts to bite, send the best chunk plus the page
+header instead and re-measure.

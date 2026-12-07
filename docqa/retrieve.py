@@ -6,6 +6,9 @@ scores live on different, uncalibrated scales. RRF only needs the ranks.
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
+
 from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
@@ -97,6 +100,70 @@ def rerank(query: str, candidates: list[Hit], keep: int) -> list[Hit]:
     ]
 
 
+def group_by_page(hits: list[Hit]) -> list[Hit]:
+    """Collapse chunks of the same page into one hit.
+
+    Citations are pages, and gold is pages, so a chunk is the wrong unit: three
+    chunks of one page occupy three of ten slots and hide other pages. The page's
+    text is joined in document order, which also means a page counted as retrieved
+    by hit@k actually hands the generator everything that page says.
+    """
+    pages: dict[tuple[str, int], Hit] = {}
+    parts: dict[tuple[str, int], list[str]] = {}
+    for hit in hits:
+        key = (hit.doc_id, hit.page)
+        parts.setdefault(key, []).append(hit.chunk_id)
+        if key not in pages or hit.score > pages[key].score:
+            pages[key] = hit
+    by_id = {h.chunk_id: h for h in hits}
+    order_of = {key: sorted(ids, key=_chunk_order) for key, ids in parts.items()}
+    merged = [
+        replace(hit, content="\n".join(by_id[cid].content for cid in order_of[key]))
+        for key, hit in pages.items()
+    ]
+    return sorted(merged, key=lambda h: h.score, reverse=True)
+
+
+def _chunk_order(chunk_id: str) -> int:
+    """Numeric suffix of the chunk id, so c10 follows c9 instead of c1."""
+    return int(re.search(r"(\d+)$", chunk_id).group(1))
+
+
+def hydrate_pages(hits: list[Hit], conn) -> list[Hit]:
+    """Replace each hit's text with the full page, not just the matched chunks.
+
+    hit@k promises the generator the whole page; the retriever only matched some
+    chunks of it. Without this a page can be a hit while the clause that answers
+    the question is in a sibling chunk the model never sees.
+    """
+    if not hits:
+        return []
+    keys = list({(h.doc_id, h.page) for h in hits})
+    placeholders = ",".join(["( %s, %s )"] * len(keys))
+    with conn.cursor() as cur:
+        cur.execute(
+            f"SELECT chunk_id, doc_id, page, content FROM chunks"
+            f" WHERE (doc_id, page) IN ({placeholders})",
+            [value for key in keys for value in key],
+        )
+        rows = cur.fetchall()
+    by_page: dict[tuple[str, int], list[tuple[str, str]]] = {}
+    for chunk_id, doc_id, page, content in rows:
+        by_page.setdefault((doc_id, page), []).append((chunk_id, content))
+    return [
+        replace(
+            hit,
+            content="\n".join(
+                content
+                for _, content in sorted(
+                    by_page[(hit.doc_id, hit.page)], key=lambda pair: _chunk_order(pair[0])
+                )
+            ),
+        )
+        for hit in hits
+    ]
+
+
 def search(
     query: str,
     k: int = 8,
@@ -107,28 +174,36 @@ def search(
     rerank_pool: int = 50,
     conn=None,
 ) -> list[Hit]:
-    """mode: vector | text | hybrid. pool is the candidate depth before reranking."""
+    """mode: vector | text | hybrid. pool is the candidate depth before reranking.
+
+    Results are pages, not chunks: fetch deeper than k, collapse the chunks of
+    each page, then take the top k pages.
+    """
     own = conn is None
     if own:
         conn = connect()
     try:
+        depth = pool if reranked else max(k * 4, 32)
         if mode == "vector":
-            candidates = vector_search(query, k if not reranked else pool, conn)
+            candidates = group_by_page(vector_search(query, depth, conn))
         elif mode == "text":
-            candidates = text_search(query, k if not reranked else pool)
+            candidates = group_by_page(text_search(query, depth))
         elif mode == "hybrid":
-            candidates = rrf(
-                [
-                    vector_search(query, pool, conn),
-                    text_search(query, pool),
-                ],
-                weights=[1.0, text_weight],
-            )[: (pool if reranked else k)]
+            candidates = group_by_page(
+                rrf(
+                    [
+                        vector_search(query, pool, conn),
+                        text_search(query, pool),
+                    ],
+                    weights=[1.0, text_weight],
+                )[:pool]
+            )
         else:
             raise ValueError(f"unknown mode {mode!r}")
         if reranked:
-            return rerank(query, candidates[:rerank_pool], k)
-        return candidates[:k]
+            pool_hits = hydrate_pages(candidates[:rerank_pool], conn)
+            return rerank(query, pool_hits, k)
+        return hydrate_pages(candidates[:k], conn)
     finally:
         if own:
             conn.close()

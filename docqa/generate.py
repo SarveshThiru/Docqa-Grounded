@@ -1,8 +1,13 @@
 """Grounded answer generation over retrieved chunks.
 
 The contract is the project's core claim: answer only from the retrieved passages,
-cite the page, and refuse when the passages do not contain the answer. A citation
-the retriever never returned is kept separately, never presented as support.
+cite the passage, and refuse when the passages do not contain the answer.
+
+Citations are passage numbers, not document ids: the model writes [3], and this
+module maps it back through the retrieved list. Small models copy a number
+reliably and cannot invent a document id, so the page in the answer is always one
+we actually retrieved. That is structural verification, not semantic: whether the
+passage supports the claim is the judge's job, not this parser's.
 """
 
 from __future__ import annotations
@@ -22,21 +27,22 @@ SYSTEM = (
     "policy wordings, loan terms, and government scheme guidelines.\n"
     "Rules:\n"
     "1. Use only the numbered context passages. Do not use outside knowledge.\n"
-    "2. Cite the passage you used, inline, in the form [doc_id pN] exactly as the "
-    "passage header shows it. A sentence without a citation is not allowed.\n"
+    "2. After every sentence, cite the passage number in square brackets, like [2]. "
+    "Do not cite a number that is not in the context.\n"
     f"3. If the passages do not contain the answer, reply exactly: {REFUSAL}\n"
     "4. Answer in the language the question is asked in.\n"
     "5. Be specific: quote the limit, amount, period or exclusion the document states."
 )
 
-_CITE = re.compile(r"\[([a-z0-9_]+)\s+p(\d+)\]", re.IGNORECASE)
+_CITE = re.compile(r"\[(\d{1,2})\]")
+_REFUSAL_CORE = "not found in the document"
 
 
 @dataclass
 class Answer:
     text: str
     citations: list[tuple[str, int]] = field(default_factory=list)
-    unverified: list[tuple[str, int]] = field(default_factory=list)
+    out_of_range: list[int] = field(default_factory=list)
     refused: bool = False
     usage: dict = field(default_factory=dict)
 
@@ -57,20 +63,24 @@ def build_context(hits: list[Hit], titles: dict[str, str]) -> str:
 
 
 def parse(text: str, hits: list[Hit]) -> Answer:
-    retrieved = {(h.doc_id, h.page) for h in hits}
-    seen: list[tuple[str, int]] = []
-    unverified: list[tuple[str, int]] = []
-    for doc, page in _CITE.findall(text):
-        pair = (doc.lower(), int(page))
-        bucket = seen if pair in retrieved else unverified
-        if pair not in bucket:
-            bucket.append(pair)
+    citations: list[tuple[str, int]] = []
+    out_of_range: list[int] = []
+    for raw in _CITE.findall(text):
+        number = int(raw)
+        if 1 <= number <= len(hits):
+            pair = (hits[number - 1].doc_id, hits[number - 1].page)
+            if pair not in citations:
+                citations.append(pair)
+        elif number not in out_of_range:
+            out_of_range.append(number)
     stripped = text.strip()
     return Answer(
         text=stripped,
-        citations=seen,
-        unverified=unverified,
-        refused=stripped.startswith(REFUSAL),
+        citations=citations,
+        out_of_range=out_of_range,
+        # The model reproduces the sentence with or without the final period;
+        # requiring the period turned a refusal into an "answer" with no citation.
+        refused=stripped.lower().startswith(_REFUSAL_CORE),
     )
 
 
