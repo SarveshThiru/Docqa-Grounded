@@ -60,6 +60,14 @@ uv run python -m docqa.index                          # load + embed chunks
 uv run python -m docqa "What is the annual premium under PMJJBY?"
 ```
 
+Answer generation needs an LLM key. Copy `.env.example` to `.env` and set
+`NVIDIA_API_KEY` (NVIDIA NIM, OpenAI-compatible); `LLM_MODEL` overrides the default
+model. Then:
+
+```bash
+uv run python -m docqa "What is the annual premium under PMJJBY?" --answer
+```
+
 Requires Python 3.12 (managed by `uv`) and Docker. No system OCR binary is needed.
 
 ## Non-goals

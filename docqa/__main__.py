@@ -1,30 +1,53 @@
-"""Retrieval-only CLI, used to sanity-check the index before generation exists.
+"""Retrieval and grounded answering CLI.
 
     uv run python -m docqa "what is the premium for PMJJBY"
+    uv run python -m docqa "what is the premium for PMJJBY" --answer
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 
 from .retrieve import search
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Retrieve cited chunks for a question")
+    parser = argparse.ArgumentParser(description="Retrieve cited chunks and optionally answer")
     parser.add_argument("question")
-    parser.add_argument("--k", type=int, default=5)
+    parser.add_argument("--k", type=int, default=None)
     parser.add_argument("--mode", default="hybrid", choices=["hybrid", "vector", "text"])
     parser.add_argument("--rerank", action="store_true")
+    parser.add_argument("--answer", action="store_true", help="generate a cited answer (needs NVIDIA_API_KEY)")
     args = parser.parse_args()
 
-    hits = search(args.question, k=args.k, mode=args.mode, reranked=args.rerank)
+    k = args.k or (8 if args.answer else 5)
+    hits = search(args.question, k=k, mode=args.mode, reranked=args.rerank)
     for rank, hit in enumerate(hits, start=1):
         print(
             f"\n[{rank}] {hit.doc_id} p{hit.page} | {hit.section[:60]} "
             f"| {hit.content_type} | score={hit.score:.4f}"
         )
         print("   ", " ".join(hit.content.split())[:280])
+
+    if args.answer:
+        from .generate import answer
+
+        try:
+            result = answer(args.question, hits)
+        except RuntimeError as exc:
+            print(f"\nerror: {exc}", file=sys.stderr)
+            return 2
+        print("\n--- answer")
+        print(result.text)
+        if result.unverified:
+            warned = ", ".join(f"{doc} p{page}" for doc, page in result.unverified)
+            print(f"\nWARNING: cited but not retrieved: {warned}")
+        if result.usage:
+            print(
+                f"\ntokens in/out: {result.usage['prompt_tokens']}/"
+                f"{result.usage['completion_tokens']}"
+            )
     return 0
 
 

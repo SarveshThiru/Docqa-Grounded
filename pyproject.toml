@@ -12,6 +12,8 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "fastembed>=0.9.1",
     "rank-bm25>=0.2.2",
+    "openai>=3.65.0",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
