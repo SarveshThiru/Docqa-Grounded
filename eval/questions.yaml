@@ -1,0 +1,203 @@
+# Retrieval gold set.
+#
+# Every `gold` page was read before it was written down: the page states the answer.
+# Pages are the citation unit, so a question whose answer spans two pages lists both.
+# Questions are English for now; Tamil and Hindi variants are added in Phase 3, once
+# translation exists to produce them from a single authored source.
+#
+# Editing rules: a question is never rewritten after seeing results. If a question is
+# bad, retire it (add `retired: true` and a reason) and add a new qid.
+
+version: 1
+questions:
+  - qid: pmjjby-premium
+    category: scheme
+    question: What is the annual premium payable under PMJJBY?
+    gold:
+      - {doc: pmjjby_rules, page: 1}
+
+  - qid: pmjjby-cover
+    category: scheme
+    question: What amount is payable on the death of a PMJJBY member?
+    gold:
+      - {doc: pmjjby_rules, page: 2}
+
+  - qid: pmjjby-age
+    category: scheme
+    question: What is the entry age group for PMJJBY?
+    gold:
+      - {doc: pmjjby_rules, page: 1}
+
+  - qid: pmjjby-maturity
+    category: scheme
+    question: Is there any maturity benefit or surrender value under PMJJBY?
+    gold:
+      - {doc: pmjjby_faq, page: 5}
+
+  - qid: pmjjby-enrolment
+    category: scheme
+    question: What is the enrolment period for PMJJBY?
+    gold:
+      - {doc: pmjjby_faq, page: 2}
+
+  - qid: pmsby-premium
+    category: scheme
+    question: What is the annual premium for PMSBY?
+    gold:
+      - {doc: pmsby_rules, page: 2}
+
+  - qid: pmsby-cover
+    category: scheme
+    question: What kind of insurance cover does PMSBY provide?
+    gold:
+      - {doc: pmsby_rules, page: 1}
+
+  - qid: pmsby-age
+    category: scheme
+    question: What is the eligible age group for PMSBY?
+    gold:
+      - {doc: pmsby_rules, page: 1}
+
+  - qid: pmsby-claim
+    category: scheme
+    question: Who handles the claim settlement process under PMSBY?
+    gold:
+      - {doc: pmsby_faq, page: 2}
+
+  - qid: apy-pension
+    category: scheme
+    question: What pension amounts can a subscriber receive under Atal Pension Yojana?
+    gold:
+      - {doc: apy_details, page: 1}
+
+  - qid: apy-age
+    category: scheme
+    question: At what age does the Atal Pension Yojana pension begin?
+    gold:
+      - {doc: apy_details, page: 2}
+
+  - qid: apy-exit
+    category: scheme
+    question: What happens when an APY subscriber exits the scheme?
+    gold:
+      - {doc: apy_details, page: 3}
+
+  - qid: apy-grievance
+    category: scheme
+    question: How are grievances of APY subscribers resolved?
+    gold:
+      - {doc: apy_pop_guidelines, page: 3}
+
+  - qid: pmay-subsidy
+    category: scheme
+    question: What is the interest subsidy rate under PMAY for EWS, LIG and MIG households?
+    gold:
+      - {doc: pmay_operational_guidelines, page: 20}
+
+  - qid: pmay-ews
+    category: scheme
+    question: What is the annual household income limit for the EWS category under PMAY?
+    gold:
+      - {doc: pmay_operational_guidelines, page: 15}
+
+  - qid: nps-onboarding
+    category: scheme
+    question: What is the one-time onboarding charge under NPS?
+    gold:
+      - {doc: nps_charges, page: 1}
+
+  - qid: kfs-foreclosure
+    category: loan
+    question: Does the Key Facts Statement require foreclosure charges to be disclosed?
+    gold:
+      - {doc: rbi_kfs_loans, page: 5}
+
+  - qid: kfs-cooling
+    category: loan
+    question: What is the cooling-off period for a digital loan?
+    gold:
+      - {doc: rbi_kfs_loans, page: 2}
+
+  - qid: sbi-fee
+    category: loan
+    question: What is the processing fee for an SBI home loan?
+    gold:
+      - {doc: sbi_home_loan_mitc, page: 2}
+
+  - qid: icici-grievance
+    category: loan
+    question: How can a customer escalate a complaint against ICICI Bank?
+    gold:
+      - {doc: icici_fair_practices, page: 5}
+
+  - qid: icici-notice
+    category: loan
+    question: Will ICICI Bank give notice before changing the interest rate?
+    gold:
+      - {doc: icici_fair_practices, page: 4}
+
+  - qid: medicare-ped
+    category: insurance
+    question: How long is the waiting period for pre-existing diseases under Tata AIG Medicare?
+    gold:
+      - {doc: tata_medicare, page: 22}
+
+  - qid: medicare-room
+    category: insurance
+    question: How is room rent defined under Tata AIG Medicare?
+    gold:
+      - {doc: tata_medicare, page: 9}
+
+  - qid: medicare-exclusions
+    category: insurance
+    question: What is excluded from cover under Tata AIG Medicare?
+    gold:
+      - {doc: tata_medicare, page: 21}
+
+  - qid: arogya-copay
+    category: insurance
+    question: What co-payment applies to claims under Arogya Sanjeevani?
+    gold:
+      - {doc: tata_arogya_sanjeevani, page: 21}
+
+  - qid: arogya-room
+    category: insurance
+    question: What is the room rent limit under Arogya Sanjeevani?
+    gold:
+      - {doc: tata_arogya_sanjeevani, page: 7}
+
+  - qid: auto-ncb
+    category: insurance
+    question: How is the No Claim Bonus earned under Tata AIG Auto Secure?
+    gold:
+      - {doc: tata_auto_private_car, page: 9}
+
+  - qid: griha-perils
+    category: insurance
+    question: What perils are covered under Bharat Griha Raksha?
+    gold:
+      - {doc: tata_bharat_griha_raksha, page: 5}
+
+  - qid: yatra-delay
+    category: insurance
+    question: What is covered when a common carrier delays or cancels a trip?
+    gold:
+      - {doc: tata_bharat_yatra, page: 12}
+
+  - qid: accident-death
+    category: insurance
+    question: What is payable on accidental death under Accident Guard Plus?
+    gold:
+      - {doc: tata_accident_guard, page: 1}
+
+  - qid: criti-cap
+    category: insurance
+    question: Is the sum insured capped for any critical illness under Criti Medicare?
+    gold:
+      - {doc: tata_criti_medicare, page: 10}
+
+  - qid: janata-loss
+    category: insurance
+    question: What percentage of the capital sum insured is paid for loss of sight of both eyes?
+    gold:
+      - {doc: tata_janata_personal_accident, page: 5}

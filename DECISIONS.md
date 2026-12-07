@@ -145,7 +145,6 @@ citation unit.
 **Evidence.** Phase 3 `citation_precision`; chunk-size ablation in Phase 3.
 **Revisit if.** Section-aware chunking produces too many tiny chunks on form-heavy
 documents.
-
 ---
 
 ## P1-e — Source PDFs are not committed
@@ -232,3 +231,90 @@ would otherwise be diagnosed later as "BM25 is bad".
 **Evidence.** `tests/test_extract.py`; post-ingest scan for U+FB01, U+00AD, U+00A0 = 0.
 **Revisit if.** A source depends on a distinction NFKC folds away (e.g. superscript
 dosages); then the fold becomes per-field rather than global.
+
+---
+
+## P2-a — Supersedes D2: the lexical leg is BM25, not Postgres FTS
+
+**Chosen.** `rank_bm25` over `data/chunks.jsonl`, built in process on first use.
+Postgres still holds the chunks and the vectors. The lexical index is a derived cache
+rebuilt from the same artifact, not a second service.
+
+**Rejected.** Postgres `ts_rank_cd`. It has no IDF term, so a dense premium table that
+contains "premium" fifty times outranks the page that answers the question. Measured
+hit@10 on the same 32 questions: **0.438 for Postgres FTS at best** across four query
+constructions (0.156 for `plainto_tsquery`, 0.406-0.438 for the AND-then-OR variants)
+versus **0.625 for BM25**. Down-weighting FTS in the fusion did not rescue it (0.688 at
+weight 0.25, 0.719 at 0.5, worse than vector alone).
+
+**Why.** D2 chose "one Postgres instance" and accepted "Postgres FTS is English-tuned"
+as a known limitation. The limitation turned out to be structural, not tuning. Fusion
+only helps when both legs are individually competent; a leg at 0.438 drags the result
+below vector alone (0.719).
+
+**Cost.** One dependency (`rank_bm25`) and an in-memory index rebuilt in about a second.
+The Postgres `tsv` column and GIN index are removed from `sql/schema.sql`; the existing
+development volume still carries them until the next `docker compose down -v`, and
+nothing reads them.
+**Evidence.** `runs/*_text_rr-off_nollm` (BM25) versus the earlier Postgres FTS runs in
+the same directory; `reports/retrieval_report.md`.
+**Revisit if.** The corpus grows past what fits comfortably in memory, or ParadeDB's
+`pg_search` (real BM25 inside Postgres) becomes available; then the cache disappears
+again and D2's original shape returns.
+
+---
+
+## P2-b — The reranker fails the latency budget, so it is off by default
+
+**Chosen.** `hybrid` retrieval without a cross-encoder. The reranker stays in the code
+as a measured option (`--rerank`), disabled by default.
+
+**Measured.** Over 50 candidates, `ms-marco-MiniLM-L-6-v2` moves hit@5 from 53.1% to
+68.8% and MRR@10 from 0.355 to 0.508 — the largest ranking gain in this phase. It costs
+**6852 ms p95** on CPU. Over 10 candidates it costs 620 ms p95 for MRR 0.446. The budget
+below is 200 ms.
+
+**Rejected.** Shipping the gain and hiding the cost; and cutting candidates to 10, which
+pays 8x the latency for a fraction of the gain.
+
+**Why.** D3 pre-registered this outcome: "reranker on/off is an ablation, cut it if the
+latency budget is exceeded." Recording a measured loss is the point of that rule.
+
+**Evidence.** `reports/retrieval_report.md` rows `hybrid+rerank` and `hybrid+rerank10`.
+**Revisit if.** A GPU, or a hosted reranker, makes 50 candidates cost under 200 ms. The
+quality gain is real and worth revisiting, not deleting.
+
+---
+
+## P2-c — Retrieval latency budget: 200 ms p95
+
+**Chosen.** A single query's retrieval step (embed + both legs + fusion) must stay under
+200 ms at p95 on the reference machine, because answer generation and translation also
+need room inside a ~3 s interaction.
+
+**Rejected.** An unbounded budget with the reranker enabled, and a per-model budget that
+moves with each experiment.
+
+**Why.** Without a written number, "the reranker is slow" is an opinion and every future
+config debate reopens it. A constant makes the trade-off falsifiable.
+
+**Evidence.** `hybrid` p95 = 79 ms; `hybrid+rerank` p95 = 6852 ms in
+`reports/retrieval_report.md`. Recompute the budget if the reference machine changes.
+**Revisit if.** The product target changes from interactive Q&A to batch evaluation,
+where p95 latency does not matter.
+
+---
+
+## P2-d — Document titles are not prepended to embedded text
+
+**Chosen.** Chunks are embedded exactly as stored.
+**Rejected.** Prefixing every chunk with its document title and section, on the theory
+that users name the product ("under PMJJBY") while the answer page does not repeat it.
+**Measured.** That prefix made vector hit@10 worse: **0.719 → 0.562**. It makes all
+chunks of a document look alike, so cross-document discrimination collapses.
+**Why.** A plausible idea that did not survive its own measurement. Recorded so it is
+not re-tried from memory in Phase 3.
+**Evidence.** The `2026-12-07T08-17_*` run directories in `runs/`.
+**Revisit if.** Chunks become much shorter or the corpus adds several near-duplicate
+products, where title disambiguation might outweigh the loss of within-document
+discrimination.

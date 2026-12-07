@@ -1,0 +1,13 @@
+"""Database access. One connection string, one place."""
+
+from __future__ import annotations
+
+import os
+
+import psycopg
+
+DEFAULT_URL = "postgresql://docqa:docqa@localhost:5432/docqa"
+
+
+def connect() -> psycopg.Connection:
+    return psycopg.connect(os.environ.get("DATABASE_URL", DEFAULT_URL), autocommit=True)
