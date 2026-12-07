@@ -76,7 +76,7 @@ def main() -> int:
         _row("partially correct (1 of 2)", str(m["correctness_counts"]["1"]), graded),
         _row("wrong (0 of 2)", str(m["correctness_counts"]["0"]), graded),
         _row(
-            "refused (answerable questions)",
+            "false refusal rate (answerable questions)",
             _pct(m["refused_rate"]),
             m.get("answerable_n", m["n"]),
             _ci(m["refused_ci"]),

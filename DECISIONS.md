@@ -501,3 +501,39 @@ and `reports/answers_report.md`.
 
 **Revisit if.** The unanswerable subset lands, so refusal accuracy becomes a real number,
 or the generator or k changes.
+
+## P3-e — Refusal accuracy is 100%, and that is only half the number
+
+**Chosen.** Six questions about instruments this corpus does not contain — PPF lock-in,
+the Sukanya Samriddhi rate, the 80C deduction, Ayushman Bharat cover, two-wheeler LTV, KVP
+maturity — are marked `answerable: false` in `eval/questions.yaml`. They carry no gold
+page, are excluded from hit@k, MRR, recall and correctness, and are scored only by whether
+the answer is the refusal string. Before writing each one, every chunk was searched for
+the scheme name and returned nothing.
+
+**Measured.** All six were refused with the exact string: refusal accuracy 100% (Wilson
+61.0-100.0, n = 6). In the same run, the model also refused 8 of 45 answerable questions
+(17.8%, Wilson 9.3-31.3): 7 because retrieval did not supply the gold page, 1 because the
+model refused a page it had (`pmjjby-maturity`, gold page at rank 1).
+
+**Why both numbers.** A model that refuses everything scores 100% here. The subset is only
+meaningful next to the cost of refusing: 6 correct refusals and 8 false ones, one of them
+with the answer page in hand. That is the honest version of "refusal is a feature" — the
+feature fired when the corpus had nothing, and also when it had the answer.
+
+**Rejected.** Scoring refusals on answerable questions as correct. It would turn the
+strongest failure mode (7 unanswered questions whose answer sits in a document that was
+not retrieved) into a success and hide the retrieval gap. Refusals there stay 0 on
+correctness and are reported as the false refusal rate.
+
+**Instability, stated rather than smoothed.** `pmjjby-maturity` answered correctly in the
+previous run of the same config and refused in this one, with the gold page at rank 1 the
+second time; temperature is 0 and the provider is still not deterministic. One run's
+per-question verdict is evidence of behaviour, not a stable label; the intervals cover the
+aggregate, and the report shows both runs' records.
+
+**Evidence.** `runs/2026-12-07T12-11_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview/`
+(51 questions: 45 answerable, 43 graded, 2 judge errors), `reports/answers_report.md`.
+
+**Revisit if.** The unanswerable subset grows, the generator changes, or a model that
+refuses less is tried: the pair of numbers is comparable only when both are reported.
