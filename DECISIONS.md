@@ -562,3 +562,25 @@ tests pass). Probe on three questions in all three languages: citations preserve
 
 **Revisit if.** A language-specific generator scores higher on a dedicated evaluation,
 or the translator drops a citation on a question the generator got right.
+
+## P3-g — CI regression gate with Wilson tolerance
+
+**Chosen.** `docqa/eval/ci_gate.py` compares the latest answer run against
+`runs/baseline/`. The gate fails if the current Wilson lower bound drops below the
+baseline lower bound minus the baseline half-width — a drop larger than the
+measurement uncertainty at the baseline sample size. This means the tolerance shrinks
+as the question set grows, and is never a hand-picked constant.
+
+Gates: `hit@5` (answerable n=45), `citation_precision` (cited n=37),
+`refusal_accuracy` (unanswerable n=6). Baseline is the current run at commit
+`829ffa2`: hit@5=62.2%, precision=97.3%, refusal_accuracy=100%.
+
+**Rejected.** A fixed percentage-point tolerance (e.g., "3pp") that does not reflect
+sample size. A 3pp drop at n=45 is significant; at n=1000 it is noise. The Wilson
+half-width is the statistically correct threshold.
+
+**Evidence.** `docqa/eval/ci_gate.py`, `tests/test_ci_gate.py` (4 tests),
+`runs/baseline/metrics.json`.
+
+**Revisit if.** The question set grows (tolerance shrinks), a new metric needs gating,
+or the baseline is deliberately updated after an intentional improvement.

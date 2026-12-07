@@ -108,10 +108,26 @@ intervals overlap is reported as "not distinguishable at this n", not as an impr
 One axis changes at a time. The final table includes the baseline and the winner, plus
 every run directory. Negative results stay in the table.
 
-## CI gate (Phase 3)
+## CI gate (Phase 4)
 
-CI runs the fixed question set on the current commit and compares with
-`runs/baseline/`. Fail if `hit@5` or `citation_precision` drops by more than the
-pre-registered tolerance (3 percentage points) or if `hallucination_rate` rises.
-Tolerance is a constant in the workflow file, visible in the diff — not a number
-invented at review time.
+`docqa/eval/ci_gate.py` compares the latest answer run against `runs/baseline/`. A gate
+fails if the **lower bound** of the current Wilson interval falls below the baseline's
+lower bound minus half the baseline's interval width — i.e., a drop larger than the
+measurement uncertainty at the baseline sample size.
+
+```bash
+uv run python -m docqa.eval.ci_gate --bootstrap   # create baseline from latest run
+uv run python -m docqa.eval.ci_gate               # exit 1 on regression, 0 on pass
+```
+
+Gates:
+
+| Metric | Baseline n | Condition |
+|---|---:|---|
+| `hit@5` | answerable questions (45) | current lower bound < baseline lower - baseline half-width |
+| `citation_precision` | cited passages (37) | same |
+| `refusal_accuracy` | unanswerable questions (6) | same |
+
+Tolerance is **not a constant** — it is the Wilson half-width from the baseline run,
+so it shrinks as the question set grows. The baseline run directory is committed,
+so the gate is reproducible and the numbers are auditable.

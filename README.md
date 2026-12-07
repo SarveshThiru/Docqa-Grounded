@@ -74,6 +74,13 @@ model. Then:
 uv run python -m docqa "What is the annual premium under PMJJBY?" --answer
 ```
 
+Regression gate:
+
+```bash
+uv run python -m docqa.eval.ci_gate --bootstrap   # create baseline from latest run
+uv run python -m docqa.eval.ci_gate               # fails if hit@5, citation_precision or refusal_accuracy regress
+```
+
 Requires Python 3.12 (managed by `uv`) and Docker. No system OCR binary is needed.
 
 ## Non-goals
