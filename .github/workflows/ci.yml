@@ -5,9 +5,26 @@ on:
     branches: [main, master]
   pull_request:
 
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    env:
+      POSTGRES_USER: docqa
+      POSTGRES_PASSWORD: docqa
+      POSTGRES_DB: docqa
+    ports: ["5432:5432"]
+    options: >-
+      --health-cmd "pg_isready -U docqa -d docqa"
+      --health-interval 10s
+      --health-timeout 5s
+      --health-retries 5
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    services: ${{ services }}
+    env:
+      DATABASE_URL: postgresql://docqa:docqa@localhost:5432/docqa
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
