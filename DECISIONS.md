@@ -723,3 +723,25 @@ cost seconds, not another run, and a re-run also re-samples the judge.
 `2026-12-08T07-42` run reproduced every existing value exactly and added only
 `gold_retrieved_rate` and `unanswerable_n`.
 **Revisit if.** A metric needs data `records.jsonl` does not keep (e.g. raw judge text).
+
+## P4-f — baseline is the schema-complete 08-45 run; the two runs are not distinguishable
+
+**Chosen.** `runs/baseline/` is `2026-12-08T08-45_...`: 103 questions, 85 graded, 12
+judge errors, `corpus_hash`/`temperature`/`seed` present, `git_dirty: false`.
+`gold_retrieved_rate` 48/97 (49.5%), citation precision 89.9% (62/69), refusal
+accuracy 6/6, fully correct 54/85 (63.5%).
+
+**Rejected.** Keeping `07-42` as the baseline: it predates the run-schema fields, so by
+`EXPERIMENTS.md` it cannot feed the table, and its metrics lack `gold_retrieved_rate`
+and `unanswerable_n`, leaving the gate vacuous again.
+
+**Why the numbers moved.** Two runs of the same config differ because the judge is not
+deterministic across calls: 12 empty completions this time vs 8, and a few questions
+flipped 0↔2. Fully correct 63.5% (54/85, CI 52.9-73.0) vs 68.5% (61/89, CI 58.3-77.2):
+the intervals overlap, so per `EXPERIMENTS.md` this is "not distinguishable at this
+n", not a regression. The gate's three real metrics agree between the runs.
+
+**Evidence.** `runs/2026-12-08T08-45_.../`, `runs/2026-12-08T07-42_.../`,
+`reports/answers_report.md`.
+**Revisit if.** The judge gap closes (a judge that always emits JSON), which both
+removes the 8-12% denominator loss and shrinks this run-to-run noise.
