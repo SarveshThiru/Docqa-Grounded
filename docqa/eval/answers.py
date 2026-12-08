@@ -277,6 +277,51 @@ def _write_metrics(run_dir: Path, metrics: dict) -> None:
     print(f"\nrun: {run_dir}")
 
 
+def grade_all(records: list[dict], pages: dict, judge_model: str, workers: int) -> None:
+    """Grade every answerable record in place, concurrently.
+
+    A multilingual record carries the user-facing answer in `answer` and the English
+    one in `english`; the judge always sees the English pair (`english` plus
+    `_english_question`) so its verdict is comparable with the English run.
+    """
+
+    def grade_one(record: dict) -> dict:
+        grade = judge(
+            record.get("_english_question", record["question"]),
+            gold_text(pages, record["gold"]),
+            record.get("english", record["answer"]),
+            record["_cited"],
+            judge_model,
+        )
+        record["grade"] = grade
+        record["unsupported_pages"] = [
+            list(record["_hits"][number - 1])
+            for number in grade.get("unsupported", [])
+            if 1 <= number <= len(record["_hits"])
+        ]
+        return record
+
+    to_grade = [r for r in records if "_cited" in r and r["answerable"]]
+    # Judging is one remote call per question and dominates wall time; the calls are
+    # independent, so they run concurrently. Results are written in question order.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for done, record in enumerate(pool.map(grade_one, to_grade), start=1):
+            grade = record["grade"]
+            print(
+                f"judged    {done:>2}/{len(to_grade)} {record['qid']:<24} "
+                f"score={grade.get('correctness', '?')} "
+                f"{grade.get('reason', grade.get('error', ''))[:60]}",
+                file=sys.stderr,
+                flush=True,
+            )
+    for record in records:
+        record.pop("_cited", None)
+        record.pop("_hits", None)
+        record.pop("_english_question", None)
+        if record["answerable"]:
+            record.setdefault("grade", {"error": "no grade"})
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate and grade answers")
     parser.add_argument("--questions", type=Path, default=ROOT / "eval" / "questions.yaml")
@@ -398,40 +443,7 @@ def main() -> int:
             flush=True,
         )
 
-    def grade_one(record: dict) -> dict:
-        grade = judge(
-            record["question"],
-            gold_text(pages, record["gold"]),
-            record["answer"],
-            record["_cited"],
-            args.judge_model,
-        )
-        record["grade"] = grade
-        record["unsupported_pages"] = [
-            list(record["_hits"][number - 1])
-            for number in grade.get("unsupported", [])
-            if 1 <= number <= len(record["_hits"])
-        ]
-        return record
-
-    to_grade = [r for r in records if "_cited" in r and r["answerable"]]
-    # Judging is one remote call per question and dominates wall time; the calls are
-    # independent, so they run concurrently. Results are written in question order.
-    with ThreadPoolExecutor(max_workers=args.judge_workers) as pool:
-        for done, record in enumerate(pool.map(grade_one, to_grade), start=1):
-            grade = record["grade"]
-            print(
-                f"judged    {done:>2}/{len(to_grade)} {record['qid']:<24} "
-                f"score={grade.get('correctness', '?')} "
-                f"{grade.get('reason', grade.get('error', ''))[:60]}",
-                file=sys.stderr,
-                flush=True,
-            )
-    for record in records:
-        record.pop("_cited", None)
-        record.pop("_hits", None)
-        if record["answerable"]:
-            record.setdefault("grade", {"error": "no grade"})
+    grade_all(records, pages, args.judge_model, args.judge_workers)
 
     with (run_dir / "records.jsonl").open("w", encoding="utf-8") as fh:
         for record in records:

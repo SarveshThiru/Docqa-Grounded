@@ -1,0 +1,124 @@
+# Machine-translated from eval/questions.yaml with docqa.translate.question_to
+# (QUESTION_TO_SYSTEM prompt). Gold pages and answerability come from the English
+# original at run time; this file pins only the question text per language.
+# Subset: every 8th answerable question plus all unanswerable ones, per language.
+version: 1
+questions:
+- qid: pmjjby-premium
+  lang: ta
+  question: PMJJBY இன் கீழ் செலுத்த வேண்டிய ஆண்டு பிரீமியம் என்ன?
+- qid: pmsby-claim
+  lang: ta
+  question: PMSBY இன் கீழ் கோரிக்கை தீர்வு செயல்முறையை யார் கையாள்கிறார்கள்?
+- qid: kfs-foreclosure
+  lang: ta
+  question: Key Facts Statement-இல் foreclosure charges-ஐ வெளியிட வேண்டுமா?
+- qid: arogya-copay
+  lang: ta
+  question: Arogya Sanjeevani இன் கீழ் கோரிக்கைக்கு எந்த கோ-பேமெண்ட் பொருந்தும்?
+- qid: nps-lite-migration
+  lang: ta
+  question: NPS Lite சந்தாதாரர் வேறு ஓய்வூதிய திட்டத்திற்கு மாற முடியுமா?
+- qid: hsc-copay-outside-network
+  lang: ta
+  question: Health Super Charge இன் கீழ் Valued Provider network க்கு வெளியே மருத்துவமனையில்
+    அனுமதிக்கப்பட்டால் எவ்வளவு co-payment பொருந்தும்?
+- qid: hdfc-ayush
+  lang: ta
+  question: HDFC ERGO குழு சுகாதாரக் கொள்கையின் கீழ் AYUSH சிகிச்சை உள்ளடக்குமா?
+- qid: g360-dental
+  lang: ta
+  question: Group Medicare 360 பல் சிகிச்சை உள்ளடக்குகிறதா
+- qid: pmay-carpet-area
+  lang: ta
+  question: PMAY இன் கீழ் EWS வீடுகளுக்கான அதிகபட்ச கார்பெட் பகுதி என்ன?
+- qid: auto-idv
+  lang: ta
+  question: Tata AIG Auto Secure இன் கீழ் Insured Declared Value எவ்வாறு தீர்மானிக்கப்படுகிறது
+- qid: kfs-prepayment
+  lang: ta
+  question: Key Facts Statement இல் முன்கூட்டியே செலுத்தும் கட்டணங்களை வெளியிட வேண்டுமா?
+- qid: icici-interest-change
+  lang: ta
+  question: ICICI Bank வட்டி விகிதங்களை மாற்றும் முன் எவ்வளவு அறிவிப்பு கொடுக்க வேண்டும்?
+- qid: hsc-network
+  lang: ta
+  question: Health Super Charge இன் கீழ் Valued Provider network என்றால் என்ன
+- qid: unans-ppf-lockin
+  lang: ta
+  question: Public Provident Fund கணக்கிற்கான lock-in காலம் என்ன?
+- qid: unans-sukanya-rate
+  lang: ta
+  question: Sukanya Samriddhi Yojana எவ்வளவு வட்டி விகிதம் வழங்குகிறது?
+- qid: unans-80c-limit
+  lang: ta
+  question: life insurance premiums-க்கு Section 80C-ன் கீழ் நான் எவ்வளவு கழிக்க முடியும்
+- qid: unans-ayushman-cover
+  lang: ta
+  question: Ayushman Bharat இன் கீழ் ஆண்டு கவரேஜ் தொகை என்ன?
+- qid: unans-two-wheeler-ltv
+  lang: ta
+  question: இரு roda வாகனக் கடனுக்கான loan-to-value வரம்பு என்ன?
+- qid: unans-kvp-maturity
+  lang: ta
+  question: Kisan Vikas Patra இன் முதிர்வு காலம் என்ன?
+- qid: pmjjby-premium
+  lang: hi
+  question: PMJJBY के तहत देय वार्षिक प्रीमियम कितना है?
+- qid: pmsby-claim
+  lang: hi
+  question: PMSBY के तहत दावा निपटान प्रक्रिया कौन संभालता है?
+- qid: kfs-foreclosure
+  lang: hi
+  question: क्या Key Facts Statement में फोरक्लोजर चार्जेज का खुलासा करना आवश्यक है?
+- qid: arogya-copay
+  lang: hi
+  question: Arogya Sanjeevani के तहत दावों पर कितना को-पेमेंट लागू होता है
+- qid: nps-lite-migration
+  lang: hi
+  question: क्या NPS Lite सब्सक्राइबर किसी अन्य पेंशन योजना में माइग्रेट कर सकता है
+- qid: hsc-copay-outside-network
+  lang: hi
+  question: Health Super Charge के तहत Valued Provider नेटवर्क के बाहर अस्पताल में
+    भर्ती होने पर कितना को-पेमेंट लागू होता है?
+- qid: hdfc-ayush
+  lang: hi
+  question: HDFC ERGO ग्रुप हेल्थ पॉलिसी के तहत AYUSH उपचार शामिल है क्या?
+- qid: g360-dental
+  lang: hi
+  question: ग्रुप Medicare 360 डेंटल ट्रीटमेंट कवर करता है क्या?
+- qid: pmay-carpet-area
+  lang: hi
+  question: PMAY के तहत EWS घरों के लिए अधिकतम कारपेट एरिया क्या है?
+- qid: auto-idv
+  lang: hi
+  question: Tata AIG Auto Secure के तहत Insured Declared Value कैसे निर्धारित किया
+    जाता है
+- qid: kfs-prepayment
+  lang: hi
+  question: क्या Key Facts Statement में प्रीपेमेंट शुल्क का खुलासा करना आवश्यक है?
+- qid: icici-interest-change
+  lang: hi
+  question: ICICI Bank ब्याज दरें बदलने से पहले कितना नोटिस देना चाहिए?
+- qid: hsc-network
+  lang: hi
+  question: Health Super Charge के तहत Valued Provider नेटवर्क क्या है?
+- qid: unans-ppf-lockin
+  lang: hi
+  question: Public Provident Fund खाते के लिए लॉक-इन अवधि क्या है?
+- qid: unans-sukanya-rate
+  lang: hi
+  question: सुकन्या समृद्धि योजना कितना ब्याज देती है?
+- qid: unans-80c-limit
+  lang: hi
+  question: लाइफ इंश्योरेंस प्रीमियम पर मैं सेक्शन 80C के तहत कितना कटौती कर सकता
+    हूँ?
+- qid: unans-ayushman-cover
+  lang: hi
+  question: Ayushman Bharat के तहत वार्षिक कवरेज राशि क्या है?
+- qid: unans-two-wheeler-ltv
+  lang: hi
+  question: दो-पहिया वाहन ऋण के लिए लोन-टू-वैल्यू सीमा क्या है?
+- qid: unans-kvp-maturity
+  lang: hi
+  question: किसान विकास पत्र की परिपक्वता अवधि क्या है

@@ -745,3 +745,24 @@ n", not a regression. The gate's three real metrics agree between the runs.
 `reports/answers_report.md`.
 **Revisit if.** The judge gap closes (a judge that always emits JSON), which both
 removes the 8-12% denominator loss and shrinks this run-to-run noise.
+
+## P5-a — the multilingual claim gets a run
+
+**Chosen.** `eval/questions_multilingual.yaml` (38 entries: every 8th answerable
+question plus all 6 unanswerable ones, each in Tamil and Hindi) and
+`docqa/eval/answers_multilingual.py`, which drives `docqa.pipeline.ask` and grades the
+English answer with the unchanged judge prompt. New metrics: `mismatch_count` /
+`mismatch_rate`, the citation markers the answer translation dropped.
+
+**Rejected.** Generating the answer directly in the target language: the English
+answer path is the measured one (D1), and target-language generation would add an
+unmeasured axis to a number already on record.
+
+**Why the questions are machine-translated.** There is no human translator in the
+loop. They are translated with `question_to` (prompt hash in `run.json`), and
+`query_english` is recorded per record, so a mistranslated question shows up as a
+divergent back-translation instead of a silent retrieval miss.
+
+**Evidence.** `runs/<multilingual run>/`, `tests/test_answers_multilingual.py`.
+**Revisit if.** Human-authored Tamil/Hindi questions arrive, or `mismatch_rate` turns
+out high enough to matter for the citation UI.

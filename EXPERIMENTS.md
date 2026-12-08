@@ -57,10 +57,13 @@ hashes are in `run.json`, and the judge is always a different model from the gen
 A question with `answerable: false` has no `gold`, is never graded, and is scored only
 by whether it was refused.
 
-Multilingual runs (`kind: "answers_multilingual"`) add `lang`, `query_english`,
-`mismatch` (dropped citation numbers), `english` (the English answer before translation),
-and translation usage in `usage`. The generator and judge are unchanged; only the
-translation prompts and their hashes are added to `run.json`.
+Multilingual runs (`kind: "answers_multilingual"`, produced by
+`python -m docqa.eval.answers_multilingual` from `eval/questions_multilingual.yaml`)
+add `lang`, `query_english`, `mismatch` (dropped citation numbers), `english` (the
+English answer before translation), and translation usage in `usage`. The generator
+and judge are unchanged — the judge grades the English answer — so correctness is
+comparable with the English run; only the translation prompts and their hashes are
+added to `run.json`.
 
 What these metrics do and do not measure yet:
 

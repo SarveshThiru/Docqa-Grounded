@@ -37,6 +37,15 @@ ANSWER_SYSTEM = (
 )
 
 
+QUESTION_TO_SYSTEM = (
+    "Translate the user's question into {language}. It is about Indian government "
+    "schemes, insurance policies or bank loans. Keep scheme names and acronyms such "
+    "as PMJJBY, PMSBY, APY, NPS, PMAY, KYC and UPI unchanged. Do not answer the "
+    "question and do not explain it. Return only the translation, no quotes and no "
+    "preamble."
+)
+
+
 def to_english(text: str, chat_fn=chat) -> tuple[str, dict]:
     translated, usage = chat_fn(
         [
@@ -55,5 +64,16 @@ def answer_to(text: str, lang: str, chat_fn=chat) -> tuple[str, dict]:
             {"role": "user", "content": text},
         ],
         max_tokens=600,
+    )
+    return translated.strip(), usage
+
+
+def question_to(text: str, lang: str, chat_fn=chat) -> tuple[str, dict]:
+    translated, usage = chat_fn(
+        [
+            {"role": "system", "content": QUESTION_TO_SYSTEM.format(language=LANGUAGES[lang])},
+            {"role": "user", "content": text},
+        ],
+        max_tokens=200,
     )
     return translated.strip(), usage

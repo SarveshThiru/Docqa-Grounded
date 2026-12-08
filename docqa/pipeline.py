@@ -28,6 +28,7 @@ class AskResult:
     english: str
     query_english: str
     mismatch: list[int] = field(default_factory=list)
+    hits: list = field(default_factory=list)
 
 
 def _add_usage(left: dict, right: dict) -> dict:
@@ -51,12 +52,14 @@ def ask(question: str, lang: str = "en", k: int = TOP_K) -> AskResult:
     result.usage = _add_usage(result.usage, usage)
 
     if lang == "en":
-        return AskResult(answer=result, english=result.text, query_english=english)
+        return AskResult(answer=result, english=result.text, query_english=english, hits=hits)
     if result.refused:
         # The English answer is the English refusal; the user-facing one is the translation.
         english_text = REFUSALS["en"]
         result.text = REFUSALS[lang]
-        return AskResult(answer=result, english=english_text, query_english=english)
+        return AskResult(
+            answer=result, english=english_text, query_english=english, hits=hits
+        )
 
     translated, usage = answer_to(result.text, lang)
     final = parse(translated, hits)
@@ -68,5 +71,5 @@ def ask(question: str, lang: str = "en", k: int = TOP_K) -> AskResult:
         if (f"[{number}]" in result.text) != (f"[{number}]" in translated)
     ]
     return AskResult(
-        answer=final, english=result.text, query_english=english, mismatch=mismatch
+        answer=final, english=result.text, query_english=english, mismatch=mismatch, hits=hits
     )
