@@ -4,7 +4,8 @@ services:
     container_name: docqa-db
     environment:
       POSTGRES_USER: docqa
-      POSTGRES_PASSWORD: docqa
+      # Local dev default; override with POSTGRES_PASSWORD in the environment.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docqa}
       POSTGRES_DB: docqa
     ports:
       - "5432:5432"

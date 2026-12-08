@@ -29,7 +29,10 @@ def _latest_by_config() -> dict[str, tuple[str, dict]]:
     latest: dict[str, tuple[str, dict]] = {}
     for path in RUNS.glob("*/metrics.json"):
         metrics = json.loads(path.read_text(encoding="utf-8"))
-        config = metrics["config"]
+        # Answer runs (and the baseline copy of one) carry no retrieval config.
+        config = metrics.get("config")
+        if config is None:
+            continue
         run_id = path.parent.name
         if config not in latest or run_id > latest[config][0]:
             latest[config] = (run_id, metrics)

@@ -35,7 +35,19 @@ because it misses the 200 ms retrieval budget on CPU by more than an order of ma
 (`DECISIONS.md` P2-b). Evaluation is a first-class component: a pre-registered question
 set, run directories, and a CI gate that fails on regression.
 
-Architecture diagram and results table: **added in Phase 6, from the actual system.**
+## Architecture
+
+`sources.yaml` → `docqa.ingest` (fetch, page-wise extraction, OCR fallback for scanned
+pages, PII redaction before indexing, section-aware chunking) → `data/chunks.jsonl` →
+`docqa.index` loads chunks and embeddings into Postgres+pgvector (`sql/schema.sql`,
+`docker-compose.yml`). At query time `docqa.retrieve` fuses pgvector cosine with
+in-process BM25 via RRF (the cross-encoder reranker exists but is off by default,
+`DECISIONS.md` P2-b); `docqa.generate` answers only from the numbered passages, cites
+them as `[n]`, and refuses with a fixed string when they do not contain the answer;
+`docqa.translate` + `docqa.pipeline` translate a Tamil/Hindi question to English and
+the answer back. Evaluation is first-class: `eval/questions*.yaml`, `runs/<run_id>/`,
+generated `reports/`, and a regression gate that CI runs on every push
+(`.github/workflows/ci.yml`).
 
 ## Repository layout
 
@@ -84,6 +96,11 @@ Regression gate:
 uv run python -m docqa.eval.ci_gate --bootstrap   # create baseline from latest run
 uv run python -m docqa.eval.ci_gate               # fails if gold_retrieved_rate, citation_precision or refusal_accuracy regress
 ```
+
+CI runs the test suite and this gate on every push (`.github/workflows/ci.yml`); the
+gate compares the latest committed answer run with `runs/baseline/`, so it needs no
+services. Rollback is `git revert` — every number in the repo comes from a committed
+run directory.
 
 Requires Python 3.12 (managed by `uv`) and Docker. No system OCR binary is needed.
 

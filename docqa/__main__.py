@@ -22,7 +22,15 @@ def main() -> int:
     args = parser.parse_args()
 
     k = args.k or (8 if args.answer else 5)
-    hits = search(args.question, k=k, mode=args.mode, reranked=args.rerank)
+    try:
+        hits = search(args.question, k=k, mode=args.mode, reranked=args.rerank)
+    except Exception as exc:
+        print(
+            f"error: cannot reach the index ({type(exc).__name__}): {exc}\n"
+            "is Postgres up? `docker compose up -d` and `uv run python -m docqa.index`",
+            file=sys.stderr,
+        )
+        return 2
     for rank, hit in enumerate(hits, start=1):
         print(
             f"\n[{rank}] {hit.doc_id} p{hit.page} | {hit.section[:60]} "
@@ -35,8 +43,10 @@ def main() -> int:
 
         try:
             result = answer(args.question, hits)
-        except RuntimeError as exc:
-            print(f"\nerror: {exc}", file=sys.stderr)
+        except Exception as exc:
+            # Missing key, provider timeout, quota: all are user-facing errors,
+            # not tracebacks.
+            print(f"\nerror: answer generation failed ({type(exc).__name__}): {exc}", file=sys.stderr)
             return 2
         print("\n--- answer")
         print(result.text)

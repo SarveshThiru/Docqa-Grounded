@@ -787,3 +787,37 @@ different question sample.
 **Evidence.** `runs/2026-12-08T10-56_.../metrics.json` and `records.jsonl`.
 **Revisit if.** The subset grows toward the full 103 questions per language, or
 `mismatch_rate` becomes nonzero on a larger sample.
+
+## P6-a — production hardening: secrets, CI, failure paths
+
+**Chosen.** `.env.example` carries a placeholder, not a key — the key that was committed
+there is in git history and must be rotated at the provider. CI
+(`.github/workflows/ci.yml`) runs the test suite and the eval gate on every push. The
+CLI prints a one-line error with exit 2 when the index or the LLM is unreachable, and
+Postgres connections fail in 5s (`connect_timeout`) instead of hanging the CLI.
+`docker-compose.yml` reads `POSTGRES_PASSWORD` from the environment.
+`docqa.eval.report` skips answer runs (it crashed on them with `KeyError: 'config'`),
+and the retrieval report was regenerated on the 103-question set. `pip-audit` is clean.
+
+**Rejected.** Shipping without CI because "the gate is a command you run by hand": a
+gate nobody runs is not a gate. Leaving the example key in place.
+
+**Evidence.** `.github/workflows/ci.yml`; `uvx pip-audit` — no known vulnerabilities;
+CLI smoke tests (bad `DATABASE_URL` → clean error, exit 2; good URL → PMJJBY pages);
+`runs/2026-12-08T12-01_*` and `reports/retrieval_report.md` (n=97, hybrid hit@5 42.3%,
+which matches the 41/97 that was previously hand-merged into the old baseline).
+**Revisit if.** A hosted deployment appears; then real monitoring, alerting and a
+rollback runbook are needed, not just CI.
+
+## P6-b — the judge's thinking-off flag does not fix the empty completions
+
+**Chosen.** Keep the judge as it is; the 8-12% grade gap stays visible (P4-b, P4-f).
+
+**Rejected.** `extra_body={"chat_template_kwargs": {"enable_thinking": false}}`: the
+endpoint accepts the parameter, but on three questions that previously returned empty
+content, two still returned `''` (one returned valid JSON) and the calls were slower,
+not faster. Thinking is not the whole cause.
+
+**Evidence.** Probe on `criti-kidney`, `pmay-subsidy-amount`, `medicare-icu` from
+`runs/2026-12-08T07-42_...`: 445.7s → empty, 143.4s → empty, 95.9s → JSON.
+**Revisit if.** A judge model that reliably emits the JSON object appears.
