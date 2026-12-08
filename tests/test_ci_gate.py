@@ -59,3 +59,25 @@ def test_latest_answer_run_finds_correct_kind(tmp_path):
         assert result[1]["hit_at_5"] == 0.6
     finally:
         mod.RUNS = original
+
+
+def test_latest_answer_run_ignores_the_baseline(tmp_path):
+    runs = tmp_path / "runs"
+    (runs / "2026-01-02T00-00_answers").mkdir(parents=True)
+    (runs / "2026-01-02T00-00_answers" / "metrics.json").write_text(
+        json.dumps({"kind": "answers", "hit_at_5": 0.5})
+    )
+    (runs / "baseline").mkdir(parents=True)
+    (runs / "baseline" / "metrics.json").write_text(
+        json.dumps({"kind": "answers", "hit_at_5": 0.9})
+    )
+
+    import docqa.eval.ci_gate as mod
+    original = mod.RUNS
+    mod.RUNS = runs
+    try:
+        result = mod._latest_answer_run()
+        assert result is not None
+        assert result[0] == "2026-01-02T00-00_answers"
+    finally:
+        mod.RUNS = original

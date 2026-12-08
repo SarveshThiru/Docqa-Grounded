@@ -25,6 +25,10 @@ BASELINE = ROOT / "runs" / "baseline"
 def _latest_answer_run() -> tuple[str, dict] | None:
     candidates = []
     for path in RUNS.glob("*/metrics.json"):
+        # "baseline" sorts after every dated run and would otherwise be picked as
+        # the latest run, making the gate compare the baseline with itself.
+        if path.parent.name == BASELINE.name:
+            continue
         metrics = json.loads(path.read_text(encoding="utf-8"))
         if metrics.get("kind") == "answers":
             candidates.append((path.parent.name, metrics))
@@ -75,9 +79,13 @@ def main() -> int:
             return 2
         run_id, _ = latest
         import shutil
-        if BASELINE.exists():
-            shutil.rmtree(BASELINE)
-        shutil.copytree(RUNS / run_id, BASELINE)
+        # Copy beside the baseline first: a failed copy must not destroy the only
+        # baseline the gate has.
+        staging = BASELINE.with_name("baseline.tmp")
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(RUNS / run_id, staging)
+        shutil.rmtree(BASELINE, ignore_errors=True)
+        staging.rename(BASELINE)
         print(f"Bootstrapped baseline from {run_id}")
         return 0
 

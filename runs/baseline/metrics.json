@@ -1,18 +1,18 @@
 {
-  "run_id": "2026-12-07T14-20_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
+  "run_id": "2026-12-08T07-42_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
   "kind": "answers",
   "n": 103,
-  "graded": 63,
+  "graded": 89,
   "errors": 0,
-  "judge_errors": 34,
-  "refused": 20,
+  "judge_errors": 8,
+  "refused": 19,
   "answerable_n": 97,
-  "refused_rate": 0.20618556701030927,
+  "refused_rate": 0.1958762886597938,
   "refused_ci": [
-    0.13762597270753013,
-    0.2971311116703456
+    0.12913839844599526,
+    0.2857856011732095
   ],
-  "refused_with_gold_retrieved": 4,
+  "refused_with_gold_retrieved": 3,
   "correct_refusals": 6,
   "refusal_accuracy": 1.0,
   "refusal_accuracy_ci": [
@@ -20,41 +20,38 @@
     1.0
   ],
   "answered_unanswerable": [],
-  "correctness_mean": 1.4761904761904763,
-  "fully_correct": 43,
-  "fully_correct_rate": 0.6825396825396826,
+  "correctness_mean": 1.4719101123595506,
+  "fully_correct": 61,
+  "fully_correct_rate": 0.6853932584269663,
   "fully_correct_ci": [
-    0.559962360918752,
-    0.784134728319088
+    0.58295307963674,
+    0.7724910316237295
   ],
   "correctness_counts": {
-    "0": 13,
-    "1": 7,
-    "2": 43
+    "0": 19,
+    "1": 9,
+    "2": 61
   },
-  "citation_precision": 0.9056603773584906,
-  "citation_n": 53,
+  "citation_precision": 0.88,
+  "citation_n": 75,
   "citation_precision_ci": [
-    0.7974602432629857,
-    0.9590279625581032
+    0.7874015748031495,
+    0.9355670103092784
   ],
-  "citation_recall": 0.3968253968253968,
+  "citation_recall": 0.3258426966292135,
   "citation_recall_ci": [
-    0.285317281473093,
-    0.5201930593924757
+    0.2374382846345705,
+    0.4286596714540794
   ],
-  "hallucination_rate": 0.07936507936507936,
+  "hallucination_rate": 0.0898876404494382,
   "hallucination_ci": [
-    0.03437534033651938,
-    0.17270528011541472
+    0.04625187572306141,
+    0.16746266603408194
   ],
   "invented_citation_count": 0,
-  "p50_latency_ms": 954.5,
-  "p95_latency_ms": 2017.3,
+  "p50_latency_ms": 930.1,
+  "p95_latency_ms": 1983.6,
   "prompt_tokens": 659762,
-  "completion_tokens": 3909,
-  "judge_tokens": 145619,
-  "hit_at_5": 0.422680412371134,
-  "n_questions": 97,
-  "unanswerable_n": 6
+  "completion_tokens": 3846,
+  "judge_tokens": 301441
 }

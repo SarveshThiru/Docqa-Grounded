@@ -637,3 +637,48 @@ evidence about the answer.
 **Evidence.** `docqa/eval/answers.py` (`judge`), `docqa/llm.py` (`TIMEOUT_S`),
 `tests/test_answers.py` (retry, give-up).
 **Revisit if.** Judge p95 approaches 240s, or a faster reliable judge is found.
+
+## P4-b — baseline rebuilt on the 103-question run, 8 grades stay missing
+
+**Chosen.** `runs/baseline/` is `2026-12-08T07-42_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview`:
+103 questions (97 answerable), 89 graded, 8 judge errors, 0 generation errors.
+Fully correct 61/89 (68.5%), citation precision 88.0% (66/75), refusal accuracy 6/6,
+gold page in the top 8 for 48/97 answerable, hallucination 9.0% (8/89).
+
+**Rejected.** Keeping the `14-20` baseline, where 34 of 97 grades were lost to
+timeouts and correctness rested on 63 answers. Regrading the 8 with a second judge
+model: two judges inside one run is not a comparable metric.
+
+**Why the 8 stay missing.** `stepfun-ai/step-5-preview` spends the whole
+`max_tokens` budget reasoning and returns empty content for these questions; a
+4000-token call also returned `''`. Deterministic at temperature 0, so a retry is not
+a fix. They stay visible as `score=?` in the report and as `judge_errors = 8`; every
+rate is computed on the 89 answers that have a grade.
+
+**Evidence.** `runs/2026-12-08T07-42_.../metrics.json` and `records.jsonl`,
+`reports/answers_report.md`.
+**Revisit if.** The judge gets a thinking-off flag or is swapped for a model that
+always emits the JSON; then the 8 become gradeable and the baseline is rebuilt.
+
+## P4-c — the gate compared the baseline with itself
+
+**Chosen.** `_latest_answer_run()` skips `runs/baseline`. `--bootstrap` copies into
+`baseline.tmp` and only then replaces the old baseline.
+
+**Rejected.** Leaving it: `max()` over run directories picks `baseline` because it
+sorts after every dated name, so the gate compared the baseline with itself and
+passed unconditionally; `--bootstrap` deleted the baseline and then crashed copying
+it onto itself (which also explains why the previous baseline metrics were copied by
+hand and carried a `hit_at_5` no command produces).
+
+**Why.** A gate that cannot fail is worse than no gate. The staging copy removes the
+case where a failed bootstrap destroys the only baseline.
+
+**Known limitation.** The `hit@5` check is still vacuous: an answers run never
+produces `hit_at_5` (retrieval runs do), so it prints `0.000 / 0.000` and passes.
+Precision, recall and refusal accuracy are real gates now.
+
+**Evidence.** `docqa/eval/ci_gate.py`, `tests/test_ci_gate.py`
+(`test_latest_answer_run_ignores_the_baseline`).
+**Revisit if.** `gold_retrieved_rate` is added to the answer metrics and the gate is
+switched to it.

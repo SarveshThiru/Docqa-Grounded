@@ -19,6 +19,9 @@ OUT = ROOT / "reports" / "answers_report.md"
 def _latest() -> tuple[str, dict, list[dict]]:
     candidates = []
     for path in RUNS.glob("*/metrics.json"):
+        # The baseline is a copy of an older run, not the latest one.
+        if path.parent.name == "baseline":
+            continue
         metrics = json.loads(path.read_text(encoding="utf-8"))
         if metrics.get("kind") == "answers":
             candidates.append((path.parent.name, metrics))
