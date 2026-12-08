@@ -1,11 +1,11 @@
 {
-  "run_id": "2026-12-07T12-11_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
+  "run_id": "2026-12-07T14-20_nemotron-35-bolt-e4b_hybrid_k8_judge-step-5-preview",
   "kind": "answers",
-  "started_at": "2026-12-07T12:11:24+00:00",
-  "git_sha": "598f09023769dc13c21f6ec0c555b81c5e4dda4e",
+  "started_at": "2026-12-07T14:20:15+00:00",
+  "git_sha": "e21115ada5286301c8b81950347a962ed5553c08",
   "git_dirty": false,
-  "n_questions": 51,
-  "question_set_hash": "ef26513168ce3cbd954ca63effafbca259cbac75f4173d4cb910d1d50edc8f6f",
+  "n_questions": 103,
+  "question_set_hash": "dcb5a4e710bcfb849a8eb22281399c82480c1634d37ea5da0bcba6699c1ca13f",
   "config": {
     "retrieval": "hybrid",
     "top_k": 8,
