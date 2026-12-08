@@ -6,6 +6,7 @@ one, and a supported citation from an invented support. They are separate models
 purpose: a model grading itself is not evidence.
 
     uv run python -m docqa.eval.answers
+    uv run python -m docqa.eval.answers --recompute runs/<run_id>   # no model calls
 """
 
 from __future__ import annotations
@@ -175,6 +176,107 @@ def citation_scores(graded: list[dict]) -> tuple[int, int, int]:
     return sum(1 for pair in pairs if pair not in bad), len(pairs) + invented, invented
 
 
+def _metrics(records: list[dict], run_id: str) -> dict:
+    answerable_records = [r for r in records if r["answerable"]]
+    unanswerable = [r for r in records if not r["answerable"]]
+    graded = [r for r in answerable_records if "correctness" in r["grade"]]
+    supported, citation_n, invented_citations = citation_scores(graded)
+    recall_hits = sum(
+        1
+        for r in graded
+        if any(tuple(pair) in set(map(tuple, r["citations"])) for pair in r["gold"])
+    )
+    unsupported = sum(1 for r in graded if r["unsupported_pages"])
+    refused_rows = [r for r in answerable_records if r.get("refused")]
+    return {
+        "run_id": run_id,
+        "kind": "answers",
+        "n": len(records),
+        "graded": len(graded),
+        "errors": sum(1 for r in records if "error" in r),
+        "judge_errors": sum(
+            1 for r in records if "grade" in r and "correctness" not in r["grade"]
+        ),
+        "refused": len(refused_rows),
+        "answerable_n": len(answerable_records),
+        "unanswerable_n": len(unanswerable),
+        "refused_rate": (
+            len(refused_rows) / len(answerable_records) if answerable_records else None
+        ),
+        "refused_ci": list(wilson(len(refused_rows), len(answerable_records))),
+        "refused_with_gold_retrieved": sum(
+            1 for r in answerable_records if r.get("refused") and r.get("gold_retrieved")
+        ),
+        "correct_refusals": sum(1 for r in unanswerable if r.get("refused")),
+        "refusal_accuracy": (
+            sum(1 for r in unanswerable if r.get("refused")) / len(unanswerable)
+            if unanswerable
+            else None
+        ),
+        "refusal_accuracy_ci": list(
+            wilson(sum(1 for r in unanswerable if r.get("refused")), len(unanswerable))
+        ),
+        "answered_unanswerable": [
+            r["qid"] for r in unanswerable if not r.get("refused")
+        ],
+        # The gate's retrieval proxy: the gold page reached the generator, so a wrong
+        # answer here is a generation failure, not a retrieval one.
+        "gold_retrieved_rate": (
+            sum(1 for r in answerable_records if r.get("gold_retrieved"))
+            / len(answerable_records)
+            if answerable_records
+            else None
+        ),
+        "correctness_mean": (
+            sum(r["grade"]["correctness"] for r in graded) / len(graded) if graded else None
+        ),
+        "fully_correct": sum(1 for r in graded if r["grade"]["correctness"] == 2),
+        "fully_correct_rate": (
+            sum(1 for r in graded if r["grade"]["correctness"] == 2) / len(graded)
+            if graded
+            else None
+        ),
+        "fully_correct_ci": list(
+            wilson(sum(1 for r in graded if r["grade"]["correctness"] == 2), len(graded))
+        ),
+        "correctness_counts": {
+            score: sum(1 for r in graded if r["grade"]["correctness"] == score)
+            for score in (0, 1, 2)
+        },
+        "citation_precision": supported / citation_n if citation_n else None,
+        "citation_n": citation_n,
+        "citation_precision_ci": list(wilson(supported, citation_n)),
+        "citation_recall": recall_hits / len(graded) if graded else None,
+        "citation_recall_ci": list(wilson(recall_hits, len(graded))),
+        "hallucination_rate": unsupported / len(graded) if graded else None,
+        "hallucination_ci": list(wilson(unsupported, len(graded))),
+        "invented_citation_count": invented_citations,
+        "p50_latency_ms": percentile(
+            [r["latency_ms"] for r in records if "latency_ms" in r], 0.50
+        ),
+        "p95_latency_ms": percentile(
+            [r["latency_ms"] for r in records if "latency_ms" in r], 0.95
+        ),
+        "prompt_tokens": sum(
+            r.get("usage", {}).get("prompt_tokens", 0) for r in records
+        ),
+        "completion_tokens": sum(
+            r.get("usage", {}).get("completion_tokens", 0) for r in records
+        ),
+        "judge_tokens": sum(
+            r.get("grade", {}).get("usage", {}).get("prompt_tokens", 0)
+            + r.get("grade", {}).get("usage", {}).get("completion_tokens", 0)
+            for r in records
+        ),
+    }
+
+
+def _write_metrics(run_dir: Path, metrics: dict) -> None:
+    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    print(json.dumps({k: v for k, v in metrics.items() if k != "run_id"}, indent=2))
+    print(f"\nrun: {run_dir}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate and grade answers")
     parser.add_argument("--questions", type=Path, default=ROOT / "eval" / "questions.yaml")
@@ -183,7 +285,23 @@ def main() -> int:
     parser.add_argument("--k", type=int, default=TOP_K)
     parser.add_argument("--limit", type=int, default=0, help="only the first N questions")
     parser.add_argument("--judge-workers", type=int, default=4)
+    parser.add_argument(
+        "--recompute",
+        type=Path,
+        metavar="RUN_DIR",
+        help="rewrite metrics.json from records.jsonl without calling a model",
+    )
     args = parser.parse_args()
+
+    if args.recompute:
+        records = [
+            json.loads(line)
+            for line in (args.recompute / "records.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ]
+        _write_metrics(args.recompute, _metrics(records, args.recompute.name))
+        return 0
 
     data = yaml.safe_load(args.questions.read_text(encoding="utf-8"))
     questions = [q for q in data["questions"] if not q.get("retired")]
@@ -319,101 +437,7 @@ def main() -> int:
         for record in records:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    answerable_records = [r for r in records if r["answerable"]]
-    unanswerable = [r for r in records if not r["answerable"]]
-    graded = [r for r in answerable_records if "correctness" in r["grade"]]
-    supported, citation_n, invented_citations = citation_scores(graded)
-    recall_hits = sum(
-        1
-        for r in graded
-        if any(tuple(pair) in set(map(tuple, r["citations"])) for pair in r["gold"])
-    )
-    unsupported = sum(1 for r in graded if r["unsupported_pages"])
-    refused_rows = [r for r in answerable_records if r.get("refused")]
-    metrics = {
-        "run_id": run_id,
-        "kind": "answers",
-        "n": len(records),
-        "graded": len(graded),
-        "errors": sum(1 for r in records if "error" in r),
-        "judge_errors": sum(
-            1 for r in records if "grade" in r and "correctness" not in r["grade"]
-        ),
-        "refused": len(refused_rows),
-        "answerable_n": len(answerable_records),
-        "unanswerable_n": len(unanswerable),
-        "refused_rate": (
-            len(refused_rows) / len(answerable_records) if answerable_records else None
-        ),
-        "refused_ci": list(wilson(len(refused_rows), len(answerable_records))),
-        "refused_with_gold_retrieved": sum(
-            1 for r in answerable_records if r.get("refused") and r.get("gold_retrieved")
-        ),
-        "correct_refusals": sum(1 for r in unanswerable if r.get("refused")),
-        "refusal_accuracy": (
-            sum(1 for r in unanswerable if r.get("refused")) / len(unanswerable)
-            if unanswerable
-            else None
-        ),
-        "refusal_accuracy_ci": list(
-            wilson(sum(1 for r in unanswerable if r.get("refused")), len(unanswerable))
-        ),
-        "answered_unanswerable": [
-            r["qid"] for r in unanswerable if not r.get("refused")
-        ],
-        # The gate's retrieval proxy: the gold page reached the generator, so a wrong
-        # answer here is a generation failure, not a retrieval one.
-        "gold_retrieved_rate": (
-            sum(1 for r in answerable_records if r.get("gold_retrieved"))
-            / len(answerable_records)
-            if answerable_records
-            else None
-        ),
-        "correctness_mean": (
-            sum(r["grade"]["correctness"] for r in graded) / len(graded) if graded else None
-        ),
-        "fully_correct": sum(1 for r in graded if r["grade"]["correctness"] == 2),
-        "fully_correct_rate": (
-            sum(1 for r in graded if r["grade"]["correctness"] == 2) / len(graded)
-            if graded
-            else None
-        ),
-        "fully_correct_ci": list(
-            wilson(sum(1 for r in graded if r["grade"]["correctness"] == 2), len(graded))
-        ),
-        "correctness_counts": {
-            score: sum(1 for r in graded if r["grade"]["correctness"] == score)
-            for score in (0, 1, 2)
-        },
-        "citation_precision": supported / citation_n if citation_n else None,
-        "citation_n": citation_n,
-        "citation_precision_ci": list(wilson(supported, citation_n)),
-        "citation_recall": recall_hits / len(graded) if graded else None,
-        "citation_recall_ci": list(wilson(recall_hits, len(graded))),
-        "hallucination_rate": unsupported / len(graded) if graded else None,
-        "hallucination_ci": list(wilson(unsupported, len(graded))),
-        "invented_citation_count": invented_citations,
-        "p50_latency_ms": percentile(
-            [r["latency_ms"] for r in records if "latency_ms" in r], 0.50
-        ),
-        "p95_latency_ms": percentile(
-            [r["latency_ms"] for r in records if "latency_ms" in r], 0.95
-        ),
-        "prompt_tokens": sum(
-            r.get("usage", {}).get("prompt_tokens", 0) for r in records
-        ),
-        "completion_tokens": sum(
-            r.get("usage", {}).get("completion_tokens", 0) for r in records
-        ),
-        "judge_tokens": sum(
-            r.get("grade", {}).get("usage", {}).get("prompt_tokens", 0)
-            + r.get("grade", {}).get("usage", {}).get("completion_tokens", 0)
-            for r in records
-        ),
-    }
-    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in metrics.items() if k != "run_id"}, indent=2))
-    print(f"\nrun: {run_dir}")
+    _write_metrics(run_dir, _metrics(records, run_id))
     return 0
 
 

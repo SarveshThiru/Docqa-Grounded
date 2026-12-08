@@ -1,5 +1,9 @@
 ﻿from __future__ import annotations
 
+import json
+import sys
+
+from docqa.eval import answers
 from docqa.eval.answers import citation_scores, gold_text, judge
 from docqa.eval.metrics import percentile
 
@@ -49,3 +53,50 @@ def test_judge_stops_after_three_failed_attempts(monkeypatch) -> None:
     calls = _fake_chat(monkeypatch, failures=9)
     assert "error" in judge("q", "gold", "answer", [], "judge")
     assert len(calls) == 3
+
+
+def test_recompute_rewrites_metrics_without_model_calls(tmp_path, monkeypatch) -> None:
+    run_dir = tmp_path / "runs" / "2026-01-01T00-00_test"
+    run_dir.mkdir(parents=True)
+    records = [
+        {
+            "qid": "graded",
+            "answerable": True,
+            "gold": [["doc", 1]],
+            "refused": False,
+            "gold_retrieved": True,
+            "citations": [["doc", 1]],
+            "unsupported_pages": [],
+            "out_of_range": [],
+            "latency_ms": 10.0,
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            "grade": {
+                "correctness": 2,
+                "unsupported": [],
+                "reason": "",
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            },
+        },
+        {
+            "qid": "missing",
+            "answerable": False,
+            "gold": [],
+            "refused": True,
+            "citations": [],
+            "out_of_range": [],
+            "latency_ms": 10.0,
+            "usage": {},
+        },
+    ]
+    (run_dir / "records.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "argv", ["answers", "--recompute", str(run_dir)])
+
+    assert answers.main() == 0
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["n"] == 2
+    assert metrics["graded"] == 1
+    assert metrics["judge_errors"] == 0
+    assert metrics["gold_retrieved_rate"] == 1.0
+    assert metrics["refusal_accuracy"] == 1.0

@@ -9,7 +9,7 @@ README are generated from runs; they are never typed by hand.
 runs/2026-12-09T10-15_bge-m3_c800_rr-on_llm-gemini/
   run.json         config + environment, written before the run starts
   records.jsonl    one line per question, appended as the run progresses
-  metrics.json     computed by `python -m docqa.eval.metrics`, never edited
+  metrics.json     computed from records.jsonl, never edited
 ```
 
 `run_id = <UTC timestamp>_<embed>_<chunk>_<rerank>_<llm>`. A re-run of the same

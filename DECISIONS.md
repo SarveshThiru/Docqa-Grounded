@@ -705,3 +705,21 @@ graded answers only: 89 of 97, because the judge returns empty content for 8 que
 **Evidence.** `docqa/eval/answers.py`, `docqa/eval/ci_gate.py`,
 `tests/test_ci_gate.py`, `reports/answers_report.md`.
 **Revisit if.** The judge gap closes, so the denominators become 97 again.
+
+## P4-e — metrics are recomputed, not re-run
+
+**Chosen.** `python -m docqa.eval.answers --recompute runs/<run_id>` rebuilds
+`metrics.json` from `records.jsonl` without a model call. One `_metrics()` function
+serves both the eval and the recompute.
+
+**Rejected.** Re-running 100 generations after every metric change (twice in one day),
+and hand-editing `metrics.json`.
+
+**Why.** Metrics are a pure function of the records. Changing a derived number should
+cost seconds, not another run, and a re-run also re-samples the judge.
+
+**Evidence.** `docqa/eval/answers.py`, `tests/test_answers.py`
+(`test_recompute_rewrites_metrics_without_model_calls`); recomputing the
+`2026-12-08T07-42` run reproduced every existing value exactly and added only
+`gold_retrieved_rate` and `unanswerable_n`.
+**Revisit if.** A metric needs data `records.jsonl` does not keep (e.g. raw judge text).
