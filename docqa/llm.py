@@ -18,7 +18,9 @@ load_dotenv()
 
 BASE_URL = os.environ.get("LLM_BASE_URL", "https://integrate.api.nvidia.com/v1")
 MODEL = os.environ.get("LLM_MODEL", "nvidia/nemotron-3.5-bolt-e4b")
-TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT_S", "90"))
+# The stepfun judge takes ~60s per call even for a one-word reply; 90s timed out a
+# third of a run.
+TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT_S", "240"))
 
 
 @lru_cache(maxsize=1)

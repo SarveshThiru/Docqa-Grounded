@@ -1,6 +1,6 @@
 ﻿from __future__ import annotations
 
-from docqa.eval.answers import citation_scores, gold_text
+from docqa.eval.answers import citation_scores, gold_text, judge
 from docqa.eval.metrics import percentile
 
 
@@ -23,3 +23,29 @@ def test_citation_scores_count_invented_numbers_as_unsupported() -> None:
     ]
     assert citation_scores(graded) == (2, 4, 1)
 
+
+
+def _fake_chat(monkeypatch, failures: int, payload: str = '{"correctness": 2, "unsupported": [], "reason": "ok"}'):
+    calls = []
+
+    def chat(messages, model=None, max_tokens=0):
+        calls.append(1)
+        if len(calls) <= failures:
+            raise TimeoutError("Request timed out.")
+        return payload, {"prompt_tokens": 1, "completion_tokens": 1}
+
+    monkeypatch.setattr("docqa.eval.answers.chat", chat)
+    monkeypatch.setattr("docqa.eval.answers.time.sleep", lambda seconds: None)
+    return calls
+
+
+def test_judge_retries_a_transient_timeout(monkeypatch) -> None:
+    calls = _fake_chat(monkeypatch, failures=2)
+    assert judge("q", "gold", "answer", [], "judge")["correctness"] == 2
+    assert len(calls) == 3
+
+
+def test_judge_stops_after_three_failed_attempts(monkeypatch) -> None:
+    calls = _fake_chat(monkeypatch, failures=9)
+    assert "error" in judge("q", "gold", "answer", [], "judge")
+    assert len(calls) == 3

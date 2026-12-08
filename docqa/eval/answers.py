@@ -119,10 +119,16 @@ def judge(
             ),
         },
     ]
-    try:
-        raw, usage = chat(messages, model=model, max_tokens=2000)
-    except Exception as exc:
-        return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": {}}
+    # One timeout used to cost that question's grade for the whole run. Three tries
+    # are cheaper than re-generating 100 answers to recover one.
+    for attempt in range(3):
+        try:
+            raw, usage = chat(messages, model=model, max_tokens=2000)
+            break
+        except Exception as exc:
+            if attempt == 2:
+                return {"error": f"{type(exc).__name__}: {exc}"[:200], "usage": {}}
+            time.sleep(5 * (attempt + 1))
     match = _JSON.search(raw)
     if not match:
         # The judge occasionally spends the whole budget and returns nothing; one

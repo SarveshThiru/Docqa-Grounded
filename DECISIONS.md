@@ -617,3 +617,23 @@ smoke test with `thinkingmachines/inkling-2-small` judge completed in ~3 min.
 
 **Revisit if.** The full 103-question run with stepfun judge completes and becomes the
 new baseline, or a faster reliable judge is found.
+
+## P4-a — a judge timeout costs a retry, not a grade
+
+**Chosen.** `judge()` tries a failed call three times (5s, then 10s backoff), and
+`LLM_TIMEOUT_S` defaults to 240s instead of 90s.
+
+**Rejected.** Re-running the whole 103-question eval after every provider hiccup: the
+`2026-12-07T14-20` run lost 34 of 97 grades to `APITimeoutError` at the 90s ceiling,
+and four separate runs had already paid full price for the same failure. Also
+rejected: regrading only the failed records with a different judge model — it mixes
+judges inside one run and leaves `metrics.json` computed from the 63 records that
+survived.
+
+**Why.** stepfun's preview judge takes ~60s per call even for a one-word reply
+(measured 62.3s), so a 90s ceiling is a coin toss. A transient network failure is not
+evidence about the answer.
+
+**Evidence.** `docqa/eval/answers.py` (`judge`), `docqa/llm.py` (`TIMEOUT_S`),
+`tests/test_answers.py` (retry, give-up).
+**Revisit if.** Judge p95 approaches 240s, or a faster reliable judge is found.
