@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-12-08T15:34:03.229Z",
+  "startedAt": "2026-12-08T15:44:28.130Z",
   "specification": {
     "path": "E:\\Projects\\Multimodal\\.archify\\architecture-docqa-20261208-1300\\candidate.json",
-    "sha256": "6bd73d0f8d7b864092a9f00ed1eb9fb9e241d6641115ba774de533e9cabad5da",
-    "bytes": 6985
+    "sha256": "15f6234b5e16c88be6f02b66dce746379b0c0922332bb09a1ed33318634ff611",
+    "bytes": 6993
   },
   "artifact": {
     "path": "E:\\Projects\\Multimodal\\docs\\architecture.html",
-    "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
-    "bytes": 841483
+    "sha256": "3efa25bf01427a7fc44a0faafc9300de8600111359b0105124b13e0eb1d60658",
+    "bytes": 841667
   },
   "stages": {
     "validate": {
@@ -40,8 +40,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "6bd73d0f8d7b864092a9f00ed1eb9fb9e241d6641115ba774de533e9cabad5da",
-          "bytes": 6985
+          "sha256": "15f6234b5e16c88be6f02b66dce746379b0c0922332bb09a1ed33318634ff611",
+          "bytes": 6993
         },
         "validation": {
           "checksPassed": 9,
@@ -56,7 +56,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 835,
+      "durationMs": 930,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\HP\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -72,19 +72,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "5b6e3587-7c5b-4234-b10b-4939c00dd633",
+        "receiptId": "20f006c9-cbf9-4c44-bab6-c8452bdf1889",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
         "input": "E:\\Projects\\Multimodal\\.archify\\architecture-docqa-20261208-1300\\candidate.json",
         "output": "E:\\Projects\\Multimodal\\docs\\architecture.html",
         "specification": {
-          "sha256": "6bd73d0f8d7b864092a9f00ed1eb9fb9e241d6641115ba774de533e9cabad5da",
-          "bytes": 6985
+          "sha256": "15f6234b5e16c88be6f02b66dce746379b0c0922332bb09a1ed33318634ff611",
+          "bytes": 6993
         },
         "artifact": {
-          "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
-          "bytes": 841483
+          "sha256": "3efa25bf01427a7fc44a0faafc9300de8600111359b0105124b13e0eb1d60658",
+          "bytes": 841667
         },
         "validation": {
           "checksPassed": 9,
@@ -96,8 +96,8 @@
         },
         "evidence": {
           "verified": true,
-          "repository": "https://github.com/example/docqa-india",
-          "revision": "2a02772473d3fe86f5a91706abf3d25b483f68b0",
+          "repository": "https://github.com/SarveshThiru/Docqa-Grounded",
+          "revision": "b3af93dc8532f9ce498d51dd719d288bf1d03430",
           "references": 20
         },
         "update": {
@@ -116,7 +116,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 202,
+      "durationMs": 198,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\HP\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -128,8 +128,8 @@
         "ok": true,
         "file": "E:\\Projects\\Multimodal\\docs\\architecture.html",
         "artifact": {
-          "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
-          "bytes": 841483
+          "sha256": "3efa25bf01427a7fc44a0faafc9300de8600111359b0105124b13e0eb1d60658",
+          "bytes": 841667
         },
         "checks": [
           {
@@ -398,13 +398,13 @@
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "5b6e3587-7c5b-4234-b10b-4939c00dd633"
+        "deliveryReceiptId": "20f006c9-cbf9-4c44-bab6-c8452bdf1889"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 2344,
+      "durationMs": 2186,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\HP\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -422,11 +422,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "5b6e3587-7c5b-4234-b10b-4939c00dd633",
+        "deliveryReceiptId": "20f006c9-cbf9-4c44-bab6-c8452bdf1889",
         "artifact": {
           "path": "E:\\Projects\\Multimodal\\docs\\architecture.html",
-          "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
-          "bytes": 841483
+          "sha256": "3efa25bf01427a7fc44a0faafc9300de8600111359b0105124b13e0eb1d60658",
+          "bytes": 841667
         },
         "state": {
           "detail": "read",
@@ -1120,8 +1120,8 @@
     "browserCheckReceipt": "E:\\Projects\\Multimodal\\docs\\architecture.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-08T15:34:07.125Z",
-  "durationMs": 3895,
+  "finishedAt": "2026-12-08T15:44:31.963Z",
+  "durationMs": 3832,
   "update": {
     "status": "update_available",
     "installedVersion": "3.1.0",

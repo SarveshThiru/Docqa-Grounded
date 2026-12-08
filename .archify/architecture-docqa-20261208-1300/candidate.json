@@ -8,10 +8,10 @@
     "locale": "en",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/example/docqa-india",
+      "url": "https://github.com/SarveshThiru/Docqa-Grounded",
       "provider": "github",
       "link_mode": "web",
-      "revision": "2a02772473d3fe86f5a91706abf3d25b483f68b0"
+      "revision": "b3af93dc8532f9ce498d51dd719d288bf1d03430"
     }
   },
   "components": [

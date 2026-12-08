@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "E:\\Projects\\Multimodal\\.archify\\architecture-docqa-20261208-1300\\candidate.json",
-    "sha256": "6bd73d0f8d7b864092a9f00ed1eb9fb9e241d6641115ba774de533e9cabad5da",
-    "bytes": 6985
+    "sha256": "15f6234b5e16c88be6f02b66dce746379b0c0922332bb09a1ed33318634ff611",
+    "bytes": 6993
   },
   "artifact": {
     "path": "E:\\Projects\\Multimodal\\docs\\architecture.html",
-    "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
-    "bytes": 841483
+    "sha256": "3efa25bf01427a7fc44a0faafc9300de8600111359b0105124b13e0eb1d60658",
+    "bytes": 841667
   },
   "gates": {
     "validate": "pass",
@@ -45,7 +45,7 @@
     "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
   },
   "visualReview": "not-requested",
-  "durationMs": 3895,
+  "durationMs": 3832,
   "visualReviewRecommendation": {
     "action": "inspect-route-readability",
     "signals": {
