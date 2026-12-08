@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b6e3587-7c5b-4234-b10b-4939c00dd633",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\Projects\\Multimodal\\.archify\\architecture-docqa-20261208-1300\\candidate.json",
+  "output": "E:\\Projects\\Multimodal\\docs\\architecture.html",
+  "specification": {
+    "sha256": "6bd73d0f8d7b864092a9f00ed1eb9fb9e241d6641115ba774de533e9cabad5da",
+    "bytes": 6985
+  },
+  "artifact": {
+    "sha256": "99ff53f1254ee970966837713731397da1818b54db760df24fd12cce41e31b40",
+    "bytes": 841483
+  }
+}

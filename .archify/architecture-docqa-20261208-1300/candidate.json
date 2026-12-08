@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "docqa-india architecture",
+    "subtitle": "Multilingual grounded Q&A over Indian financial and government documents",
+    "output": "docs/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/example/docqa-india",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2a02772473d3fe86f5a91706abf3d25b483f68b0"
+    }
+  },
+  "components": [
+    { "id": "sources", "type": "external", "label": "Public PDFs", "sublabel": "sources.yaml: URL + SHA-256", "pos": [40, 40], "size": [180, 58], "sources": [{ "path": "sources.yaml", "line": 1, "end_line": 12 }] },
+    { "id": "ingest", "type": "backend", "label": "Ingest pipeline", "sublabel": "fetch -> extract/OCR -> redact -> chunk", "pos": [40, 132], "size": [180, 58], "sources": [{ "path": "docqa/ingest/pipeline.py", "line": 100, "end_line": 182 }, { "path": "docqa/ingest/pii.py", "line": 156, "end_line": 190 }] },
+    { "id": "chunks", "type": "database", "label": "data/chunks.jsonl", "sublabel": "5,573 section-aware chunks", "pos": [40, 224], "size": [180, 58], "sources": [{ "path": "data/chunks.jsonl", "line": 1 }, { "path": "docqa/ingest/pipeline.py", "line": 179, "end_line": 182 }] },
+    { "id": "indexer", "type": "backend", "label": "docqa.index", "sublabel": "embed into pgvector (HNSW)", "pos": [40, 316], "size": [180, 58], "sources": [{ "path": "docqa/index/__main__.py", "line": 30, "end_line": 86 }] },
+    { "id": "cli", "type": "frontend", "label": "CLI", "sublabel": "python -m docqa \"question\" --answer", "pos": [250, 40], "size": [180, 58], "sources": [{ "path": "docqa/__main__.py", "line": 15, "end_line": 52 }] },
+    { "id": "pipeline", "type": "backend", "label": "pipeline.ask", "sublabel": "translate EN <-> ta/hi", "pos": [250, 132], "size": [180, 58], "sources": [{ "path": "docqa/pipeline.py", "line": 42, "end_line": 75 }, { "path": "docqa/translate.py", "line": 49, "end_line": 79 }] },
+    { "id": "retrieve", "type": "backend", "label": "retrieve.search", "sublabel": "cosine + BM25 -> RRF, top-8", "pos": [250, 224], "size": [180, 58], "sources": [{ "path": "docqa/retrieve.py", "line": 167, "end_line": 200 }, { "path": "docqa/retrieve.py", "line": 70, "end_line": 92 }] },
+    { "id": "generator", "type": "backend", "label": "generate.answer", "sublabel": "answer from passages; refusal", "pos": [250, 316], "size": [180, 58], "sources": [{ "path": "docqa/generate.py", "line": 25, "end_line": 40 }, { "path": "docqa/generate.py", "line": 87, "end_line": 101 }] },
+    { "id": "nim", "type": "cloud", "label": "NVIDIA NIM", "sublabel": "nemotron-3.5-bolt · step-5", "pos": [460, 40], "size": [180, 58], "sources": [{ "path": "docqa/llm.py", "line": 19, "end_line": 51 }] },
+    { "id": "postgres", "type": "database", "label": "PostgreSQL + pgvector", "sublabel": "chunks + HNSW cosine index", "pos": [460, 132], "size": [180, 58], "sources": [{ "path": "sql/schema.sql", "line": 1, "end_line": 26 }, { "path": "docker-compose.yml", "line": 1, "end_line": 20 }] },
+    { "id": "eval", "type": "backend", "label": "docqa.eval", "sublabel": "103 questions (97+6)", "pos": [40, 408], "size": [180, 58], "sources": [{ "path": "docqa/eval/answers.py", "line": 325, "end_line": 441 }, { "path": "docqa/eval/run.py", "line": 71, "end_line": 129 }] },
+    { "id": "ci", "type": "cloud", "label": "GitHub Actions", "sublabel": "pytest + eval gate on push", "pos": [250, 408], "size": [180, 58], "sources": [{ "path": ".github/workflows/ci.yml", "line": 1, "end_line": 27 }] },
+    { "id": "runs", "type": "database", "label": "runs/<id>/ + reports/", "sublabel": "run.json · records · metrics", "pos": [460, 408], "size": [180, 58], "sources": [{ "path": "EXPERIMENTS.md", "line": 6, "end_line": 16 }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Offline build — once per corpus", "wraps": ["sources", "ingest", "chunks", "indexer"] },
+    { "kind": "region", "label": "Query path", "wraps": ["cli", "pipeline", "retrieve", "generator"] },
+    { "kind": "region", "label": "Storage", "wraps": ["postgres"] },
+    { "kind": "region", "label": "Evaluation — CI-gated", "wraps": ["eval", "ci", "runs"] }
+  ],
+  "connections": [
+    { "id": "fetch", "from": "sources", "to": "ingest", "label": "fetch PDFs" },
+    { "id": "write-chunks", "from": "ingest", "to": "chunks", "label": "write chunks.jsonl" },
+    { "id": "read-chunks", "from": "chunks", "to": "indexer", "label": "read" },
+    { "id": "insert-chunks", "from": "indexer", "to": "postgres", "label": "INSERT chunks, UPDATE embedding" },
+    { "id": "ask", "from": "cli", "to": "pipeline", "label": "question -> answer + [n] citations", "variant": "emphasis" },
+    { "id": "search", "from": "pipeline", "to": "retrieve", "label": "search(query_en, k=8)" },
+    { "id": "pages", "from": "retrieve", "to": "generator", "label": "top-8 pages as [1..8]", "labelDy": 24 },
+    { "id": "chat", "from": "generator", "to": "nim", "label": "chat.completions" },
+    { "id": "translate", "from": "pipeline", "to": "nim", "label": "translation calls (ta/hi)", "variant": "dashed", "labelDy": 7 },
+    { "id": "query-db", "from": "retrieve", "to": "postgres", "label": "cosine + BM25 -> RRF", "labelAt": [330, 110] },
+    { "id": "eval-db", "from": "eval", "to": "postgres", "label": "search() per question" },
+    { "id": "write-runs", "from": "eval", "to": "runs", "label": "write run.json / records / metrics", "labelDy": -16 },
+    { "id": "gate", "from": "ci", "to": "eval", "label": "pytest + ci_gate", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Grounded answers", "items": ["The generator sees only the numbered retrieved passages", "Citations are [n] passage numbers, verified structurally against the retrieved list", "If the passages lack the answer, the reply is the fixed string 'Not found in the document.'"] },
+    { "dot": "emerald", "title": "Corpus and PII", "items": ["34 public PDFs (19 insurance, 11 scheme, 4 loan); never committed — sources.yaml + SHA-256 manifest reproduce them", "Aadhaar, PAN, cards and emails redacted before indexing; a post-index scan is the safety net", "A chunk never spans pages, so a page citation is always accurate"] },
+    { "dot": "violet", "title": "Evaluation", "items": ["Every proportion carries n and a Wilson 95% interval; overlapping intervals are not an improvement", "CI gate fails when the latest answer run regresses beyond runs/baseline/’s interval", "Every number in the README resolves to a committed runs/<id>/ directory"] },
+    { "dot": "amber", "title": "Multilingual", "items": ["Tamil/Hindi question is translated to English for retrieval and generation (D1)", "A refusal is a fixed per-language string, never a model call that could blur into an answer", "Measured on a 38-question ta+hi subset: 12/12 refusals, 0 citation markers lost"] }
+  ]
+}
