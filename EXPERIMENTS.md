@@ -16,9 +16,10 @@ runs/2026-12-09T10-15_bge-m3_c800_rr-on_llm-gemini/
 config gets a new timestamp; it never overwrites an old run.
 
 `run.json` must contain: `git_sha`, `corpus_hash` (SHA-256 of the sorted document
-SHA-256 list), `n_questions`, `question_set_hash`, model IDs **and versions**,
-prompt file hashes, temperature, seed, top_k, chunk size/overlap, and the machine
-(CPU/GPU, RAM). A run missing any of these is invalid and cannot feed the table.
+SHA-256 list), `n_questions`, `question_set_hash`, model IDs (the provider's versioned
+tag is the version), prompt file hashes, top_k, and the machine (CPU/GPU, RAM). Answer
+runs add `temperature` and `seed`; `seed` is `null` where the provider does not accept
+one. A run missing any of these is invalid and cannot feed the table.
 
 ## `records.jsonl`
 
@@ -70,7 +71,7 @@ What these metrics do and do not measure yet:
   are not annotated, pages are.
 - `hallucination_rate` is the judge's unsupported-citation list, not a span-level
   entailment check.
-- `refusal_accuracy` is measured only on the six v3 questions the corpus cannot answer.
+- `refusal_accuracy` is measured only on the six unanswerable questions in the set.
   Answerable refusals are reported as `refused_rate` and are not counted as correct; a
   refusal there means retrieval did not supply the gold page, which
   `refused_with_gold_retrieved` separates and is not the same thing.
@@ -82,6 +83,7 @@ What these metrics do and do not measure yet:
 | Metric | Definition |
 |---|---|
 | `hit@k` | ≥1 gold page appears among the top-k retrieved pages (chunks of a page are collapsed first) |
+| `gold_retrieved_rate` | share of answerable questions whose gold page was in the top-k the generator saw (the CI gate's retrieval proxy) |
 | `mrr@k` | mean of 1/rank of the first gold page |
 | `citation_precision` | fraction of cited (doc,page) that contain a gold span |
 | `citation_recall` | fraction of gold spans that are cited |
@@ -124,9 +126,12 @@ Gates:
 
 | Metric | Baseline n | Condition |
 |---|---:|---|
-| `hit@5` | answerable questions (45) | current lower bound < baseline lower - baseline half-width |
-| `citation_precision` | cited passages (37) | same |
+| `gold_retrieved_rate` | answerable questions (97) | current lower bound < baseline lower - baseline half-width |
+| `citation_precision` | cited passages (75) | same |
 | `refusal_accuracy` | unanswerable questions (6) | same |
+
+`hit@5` is a retrieval-run metric. An answer run only knows whether the gold page
+reached the generator, so the gate uses `gold_retrieved_rate` at the run's `top_k`.
 
 Tolerance is **not a constant** — it is the Wilson half-width from the baseline run,
 so it shrinks as the question set grows. The baseline run directory is committed,

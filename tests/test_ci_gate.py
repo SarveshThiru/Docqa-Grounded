@@ -17,20 +17,20 @@ def test_wilson_interval():
 
 
 def test_regressed_detects_drop():
-    baseline = {"hit_at_5": 0.622, "n_questions": 45}
+    baseline = {"gold_retrieved_rate": 0.622, "answerable_n": 45}
     # Current drops to 0.45, well below baseline lower bound
-    current = {"hit_at_5": 0.45, "n_questions": 45}
-    assert _regressed(baseline, current, "hit_at_5", "n_questions")
+    current = {"gold_retrieved_rate": 0.45, "answerable_n": 45}
+    assert _regressed(baseline, current, "gold_retrieved_rate", "answerable_n")
 
     # Current within Wilson margin - should not regress
-    current = {"hit_at_5": 0.58, "n_questions": 45}
-    assert not _regressed(baseline, current, "hit_at_5", "n_questions")
+    current = {"gold_retrieved_rate": 0.58, "answerable_n": 45}
+    assert not _regressed(baseline, current, "gold_retrieved_rate", "answerable_n")
 
 
 def test_regressed_missing_metrics():
-    assert not _regressed({}, {"hit_at_5": 0.5}, "hit_at_5", "n_questions")
-    assert not _regressed({"hit_at_5": 0.5}, {}, "hit_at_5", "n_questions")
-    assert not _regressed({"hit_at_5": 0.5, "n_questions": 0}, {"hit_at_5": 0.5, "n_questions": 0}, "hit_at_5", "n_questions")
+    assert not _regressed({}, {"gold_retrieved_rate": 0.5}, "gold_retrieved_rate", "answerable_n")
+    assert not _regressed({"gold_retrieved_rate": 0.5}, {}, "gold_retrieved_rate", "answerable_n")
+    assert not _regressed({"gold_retrieved_rate": 0.5, "answerable_n": 0}, {"gold_retrieved_rate": 0.5, "answerable_n": 0}, "gold_retrieved_rate", "answerable_n")
 
 
 def test_latest_answer_run_finds_correct_kind(tmp_path):
@@ -42,11 +42,11 @@ def test_latest_answer_run_finds_correct_kind(tmp_path):
     )
     (runs / "2026-01-02T00-00_answers").mkdir(parents=True)
     (runs / "2026-01-02T00-00_answers" / "metrics.json").write_text(
-        json.dumps({"kind": "answers", "hit_at_5": 0.5})
+        json.dumps({"kind": "answers", "gold_retrieved_rate": 0.5})
     )
     (runs / "2026-01-03T00-00_answers").mkdir(parents=True)
     (runs / "2026-01-03T00-00_answers" / "metrics.json").write_text(
-        json.dumps({"kind": "answers", "hit_at_5": 0.6})
+        json.dumps({"kind": "answers", "gold_retrieved_rate": 0.6})
     )
 
     import docqa.eval.ci_gate as mod
@@ -56,7 +56,7 @@ def test_latest_answer_run_finds_correct_kind(tmp_path):
         result = mod._latest_answer_run()
         assert result is not None
         assert result[0] == "2026-01-03T00-00_answers"
-        assert result[1]["hit_at_5"] == 0.6
+        assert result[1]["gold_retrieved_rate"] == 0.6
     finally:
         mod.RUNS = original
 
@@ -65,11 +65,11 @@ def test_latest_answer_run_ignores_the_baseline(tmp_path):
     runs = tmp_path / "runs"
     (runs / "2026-01-02T00-00_answers").mkdir(parents=True)
     (runs / "2026-01-02T00-00_answers" / "metrics.json").write_text(
-        json.dumps({"kind": "answers", "hit_at_5": 0.5})
+        json.dumps({"kind": "answers", "gold_retrieved_rate": 0.5})
     )
     (runs / "baseline").mkdir(parents=True)
     (runs / "baseline" / "metrics.json").write_text(
-        json.dumps({"kind": "answers", "hit_at_5": 0.9})
+        json.dumps({"kind": "answers", "gold_retrieved_rate": 0.9})
     )
 
     import docqa.eval.ci_gate as mod

@@ -101,7 +101,7 @@ def main() -> int:
     run_id, current_m = latest
 
     gates = [
-        ("hit@5", "hit_at_5", "n_questions"),
+        ("gold_retrieved_rate", "gold_retrieved_rate", "answerable_n"),
         ("citation_precision", "citation_precision", "citation_n"),
         ("refusal_accuracy", "refusal_accuracy", "unanswerable_n"),
     ]

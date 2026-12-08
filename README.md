@@ -4,10 +4,12 @@ Multilingual (English / Tamil / Hindi) question answering over Indian financial 
 government documents — insurance policy wordings, loan terms, and scheme guidelines —
 with page-level citations and a reproducible evaluation pipeline.
 
-**Status: Phase 3 (grounded answers + multilingual).** Retrieval, page-level citations,
-grounded answering, and query→English→translation are built and measured; the CI
-regression gate is next. Retrieval results live in `reports/retrieval_report.md` and
-answer results in `reports/answers_report.md`, both generated from `runs/<run_id>/`. No
+**Status: Phase 4 (grounded answers + CI gate).** Retrieval, page-level citations and
+grounded answering are built and measured on the 103-question set; the CI regression
+gate compares every new answer run with the committed baseline. The multilingual path
+(query→English→answer→Tamil/Hindi) is built and unit-tested, not yet measured.
+Retrieval results live in `reports/retrieval_report.md` and answer results in
+`reports/answers_report.md`, both generated from `runs/<run_id>/`. No
 number appears anywhere in this repo without a run directory behind it; see
 `EXPERIMENTS.md`.
 
@@ -23,13 +25,13 @@ actual clause, cites the document and page, and refuses when the clause is absen
 
 Documents are parsed page by page, scanned pages fall back to OCR, and PII (Aadhaar,
 PAN, phone, account numbers) is redacted **before** anything is indexed. A question is
-answered from the retrieved pages only, with page-level citations; translating the query
-into English and the answer back into Tamil or Hindi is the next phase. Retrieval
-is hybrid: pgvector cosine plus in-process BM25, fused with RRF. A cross-encoder
-reranker is implemented and measured but off by default, because it misses the
-200 ms retrieval budget on CPU by more than an order of magnitude (`DECISIONS.md`
-P2-b). Evaluation is a first-class component: a pre-registered question set, run
-directories, and a CI gate that fails on regression (not built yet).
+answered from the retrieved pages only, with page-level citations; a Tamil or Hindi
+question is translated to English for retrieval, answered, then translated back
+(`docqa/pipeline.py`). Retrieval is hybrid: pgvector cosine plus in-process BM25, fused
+with RRF. A cross-encoder reranker is implemented and measured but off by default,
+because it misses the 200 ms retrieval budget on CPU by more than an order of magnitude
+(`DECISIONS.md` P2-b). Evaluation is a first-class component: a pre-registered question
+set, run directories, and a CI gate that fails on regression.
 
 Architecture diagram and results table: **added in Phase 6, from the actual system.**
 
@@ -78,7 +80,7 @@ Regression gate:
 
 ```bash
 uv run python -m docqa.eval.ci_gate --bootstrap   # create baseline from latest run
-uv run python -m docqa.eval.ci_gate               # fails if hit@5, citation_precision or refusal_accuracy regress
+uv run python -m docqa.eval.ci_gate               # fails if gold_retrieved_rate, citation_precision or refusal_accuracy regress
 ```
 
 Requires Python 3.12 (managed by `uv`) and Docker. No system OCR binary is needed.

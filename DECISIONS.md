@@ -682,3 +682,26 @@ Precision, recall and refusal accuracy are real gates now.
 (`test_latest_answer_run_ignores_the_baseline`).
 **Revisit if.** `gold_retrieved_rate` is added to the answer metrics and the gate is
 switched to it.
+
+## P4-d — the gate gates what the answer run actually measures
+
+**Chosen.** Answer metrics gain `gold_retrieved_rate` (the gold page was in the top-k
+the generator saw) and `unanswerable_n`; the gate compares those three numbers instead
+of `hit@5`. Answer `run.json` gains `corpus_hash`, `temperature` and `seed`.
+
+**Rejected.** Keeping `hit_at_5` in the gate: no command produces it for an answer run,
+so it printed `0.000 / 0.000` and passed. Copying a retrieval-run number into the
+answers baseline by hand — what the previous baseline did — is provenance the repo
+cannot regenerate.
+
+**Why.** `EXPERIMENTS.md` declares a run invalid without `corpus_hash` and sampling
+settings, and the answer run had neither, so the baseline could not feed the table it
+was the baseline for.
+
+**Known limitation.** `citation_recall` and every correctness rate are computed on the
+graded answers only: 89 of 97, because the judge returns empty content for 8 questions
+(P4-b).
+
+**Evidence.** `docqa/eval/answers.py`, `docqa/eval/ci_gate.py`,
+`tests/test_ci_gate.py`, `reports/answers_report.md`.
+**Revisit if.** The judge gap closes, so the denominators become 97 again.

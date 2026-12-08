@@ -190,6 +190,7 @@ def main() -> int:
     if args.limit:
         questions = questions[: args.limit]
     pages = _pages()
+    manifest = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))
     sha, dirty = _git_sha()
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M")
     model_slug = MODEL.split("/")[-1].replace(".", "")
@@ -204,6 +205,7 @@ def main() -> int:
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git_sha": sha,
         "git_dirty": dirty,
+        "corpus_hash": manifest["corpus_hash"],
         "n_questions": len(questions),
         "question_set_hash": hashlib.sha256(args.questions.read_bytes()).hexdigest(),
         "config": {
@@ -214,6 +216,8 @@ def main() -> int:
             "judge_model": args.judge_model,
             "judge_prompt_sha": hashlib.sha256(JUDGE_SYSTEM.encode()).hexdigest()[:16],
             "judge_workers": args.judge_workers,
+            "temperature": 0.0,
+            "seed": None,  # the NIM endpoint does not accept one; recorded as unused
         },
         "machine": {
             "platform": platform.platform(),
@@ -337,6 +341,7 @@ def main() -> int:
         ),
         "refused": len(refused_rows),
         "answerable_n": len(answerable_records),
+        "unanswerable_n": len(unanswerable),
         "refused_rate": (
             len(refused_rows) / len(answerable_records) if answerable_records else None
         ),
@@ -356,6 +361,14 @@ def main() -> int:
         "answered_unanswerable": [
             r["qid"] for r in unanswerable if not r.get("refused")
         ],
+        # The gate's retrieval proxy: the gold page reached the generator, so a wrong
+        # answer here is a generation failure, not a retrieval one.
+        "gold_retrieved_rate": (
+            sum(1 for r in answerable_records if r.get("gold_retrieved"))
+            / len(answerable_records)
+            if answerable_records
+            else None
+        ),
         "correctness_mean": (
             sum(r["grade"]["correctness"] for r in graded) / len(graded) if graded else None
         ),
