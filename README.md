@@ -7,7 +7,9 @@ with page-level citations and a reproducible evaluation pipeline.
 **Status: Phase 4 (grounded answers + CI gate).** Retrieval, page-level citations and
 grounded answering are built and measured on the 103-question set; the CI regression
 gate compares every new answer run with the committed baseline. The multilingual path
-(query→English→answer→Tamil/Hindi) is built and unit-tested, not yet measured.
+(query→English→answer→Tamil/Hindi) is measured on a 38-question Tamil/Hindi subset:
+refusal accuracy 12/12, citation markers lost to translation 0/38, fully correct 64%
+(16/25 graded) against 63.5% on the English run — not distinguishable at this n.
 Retrieval results live in `reports/retrieval_report.md` and answer results in
 `reports/answers_report.md`, both generated from `runs/<run_id>/`. No
 number appears anywhere in this repo without a run directory behind it; see

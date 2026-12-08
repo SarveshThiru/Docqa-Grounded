@@ -766,3 +766,24 @@ divergent back-translation instead of a silent retrieval miss.
 **Evidence.** `runs/<multilingual run>/`, `tests/test_answers_multilingual.py`.
 **Revisit if.** Human-authored Tamil/Hindi questions arrive, or `mismatch_rate` turns
 out high enough to matter for the citation UI.
+
+## P5-b — multilingual run measured: refusals hold, no citation loss, correctness unchanged
+
+**Chosen.** `runs/2026-12-08T10-56_..._multilingual_...` (38 questions, ta+hi) stands as
+the evidence for the README's multilingual claim.
+
+**Measured.** Refusal accuracy 12/12 in-language (the fixed per-language refusal
+string, not a model call, so it cannot drift). `mismatch_rate` 0/38: the answer
+translation kept every citation marker in this subset. Fully correct 16/25 (64.0%,
+CI 44.5-79.8) vs 63.5% (54/85) on the English baseline — intervals overlap, so the
+translation path costs nothing measurable at this n. `gold_retrieved_rate` 9/26 in
+the subset vs 48/97 English; different question subsets, so not comparable — do not
+read it as a retrieval regression. Judge gaps: 1 of 26.
+
+**Rejected.** Feeding the multilingual run to the CI gate: the gate compares
+`kind: "answers"` runs against the English baseline, and the multilingual subset is a
+different question sample.
+
+**Evidence.** `runs/2026-12-08T10-56_.../metrics.json` and `records.jsonl`.
+**Revisit if.** The subset grows toward the full 103 questions per language, or
+`mismatch_rate` becomes nonzero on a larger sample.

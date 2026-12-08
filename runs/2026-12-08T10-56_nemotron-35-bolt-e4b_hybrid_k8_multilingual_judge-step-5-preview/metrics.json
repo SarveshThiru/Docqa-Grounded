@@ -1,0 +1,61 @@
+{
+  "run_id": "2026-12-08T10-56_nemotron-35-bolt-e4b_hybrid_k8_multilingual_judge-step-5-preview",
+  "kind": "answers_multilingual",
+  "n": 38,
+  "graded": 25,
+  "errors": 0,
+  "judge_errors": 1,
+  "refused": 6,
+  "answerable_n": 26,
+  "unanswerable_n": 12,
+  "refused_rate": 0.23076923076923078,
+  "refused_ci": [
+    0.11033699683676688,
+    0.42051925751956787
+  ],
+  "refused_with_gold_retrieved": 0,
+  "correct_refusals": 12,
+  "refusal_accuracy": 1.0,
+  "refusal_accuracy_ci": [
+    0.7574992425007574,
+    0.9999999999999998
+  ],
+  "answered_unanswerable": [],
+  "gold_retrieved_rate": 0.34615384615384615,
+  "correctness_mean": 1.44,
+  "fully_correct": 16,
+  "fully_correct_rate": 0.64,
+  "fully_correct_ci": [
+    0.44518154601046633,
+    0.7975234356826436
+  ],
+  "correctness_counts": {
+    "0": 5,
+    "1": 4,
+    "2": 16
+  },
+  "citation_precision": 0.9473684210526315,
+  "citation_n": 19,
+  "citation_precision_ci": [
+    0.7536078466345479,
+    0.99064824750947
+  ],
+  "citation_recall": 0.24,
+  "citation_recall_ci": [
+    0.11496157730326727,
+    0.4343005995523857
+  ],
+  "hallucination_rate": 0.04,
+  "hallucination_ci": [
+    0.007096050386699169,
+    0.19544472405022525
+  ],
+  "invented_citation_count": 0,
+  "p50_latency_ms": 1448.5,
+  "p95_latency_ms": 2832.4,
+  "prompt_tokens": 242876,
+  "completion_tokens": 2065,
+  "judge_tokens": 63022,
+  "mismatch_count": 0,
+  "mismatch_rate": 0.0
+}
